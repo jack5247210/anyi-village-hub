@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#d6d3d1"/>
+  <rect x="0" y="310" width="800" height="190" fill="#e7e5e4"/>
+  <rect x="80" y="340" width="640" height="90" rx="6" fill="#f5f5f4" stroke="#a8a29e" stroke-width="3"/>
+  <g stroke="#78716c" stroke-width="4">
+    <line x1="140" y1="340" x2="140" y2="430"/>
+    <line x1="220" y1="340" x2="220" y2="430"/>
+    <line x1="300" y1="340" x2="300" y2="430"/>
+    <line x1="380" y1="340" x2="380" y2="430"/>
+    <line x1="460" y1="340" x2="460" y2="430"/>
+    <line x1="540" y1="340" x2="540" y2="430"/>
+    <line x1="620" y1="340" x2="620" y2="430"/>
+  </g>
+  <text x="400" y="210" font-family="sans-serif" font-size="24" fill="#292524" text-anchor="middle">清淤完工・新蓋板平整</text>
+</svg>

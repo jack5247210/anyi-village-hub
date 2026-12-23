@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#f5f5f4"/>
+  <!-- Alley corner perspective -->
+  <polygon points="0,500 320,280 480,280 800,500" fill="#a8a29e"/>
+  <rect x="0" y="120" width="270" height="230" fill="#d6d3d1"/>
+  <rect x="530" y="120" width="270" height="230" fill="#d6d3d1"/>
+  <!-- Dashed circle indicating proposed mirror spot -->
+  <circle cx="515" cy="210" r="34" fill="none" stroke="#1E5245" stroke-width="4" stroke-dasharray="8,6"/>
+  <text x="400" y="100" font-family="sans-serif" font-size="24" fill="#292524" text-anchor="middle">巷口轉角視線死角・現場勘查示意</text>
+  <text x="400" y="138" font-family="sans-serif" font-size="16" fill="#78716c" text-anchor="middle">已收到通報，可放現場照片讓里民了解位置</text>
+</svg>
