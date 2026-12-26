@@ -41,8 +41,8 @@ const SECTIONS = [
   },
   {
     href: "/calendar",
-    label: "放假與拜拜日曆",
-    description: "今年國定假日、連假與重要傳統拜拜日",
+    label: "線上農民曆與課程",
+    description: "國農曆對照、放假拜拜與平安據點課程表",
   },
   {
     href: "/info",
