@@ -65,9 +65,6 @@ export default function FaqSection() {
             常見補助與問題
           </h1>
           <p className="mt-1.5 text-sm text-stone-500">
-            整理高雄市常見補助申請條件、應備文件清單，方便直接分享到 LINE。
-          </p>
-          <p className="mt-1 text-xs text-stone-500">
             ※ 整理這些資訊僅提供里民初步確認，實際資格仍以區公所審核為準；若有需要或不清楚的地方，也歡迎隨時來找里長詢問（07-3229596）。
           </p>
         </div>
