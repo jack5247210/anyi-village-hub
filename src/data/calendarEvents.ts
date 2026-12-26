@@ -12,6 +12,7 @@ export interface CalendarEvent {
 export interface CommunityCourse {
   code: string;
   name: string;
+  shortName: string;
   dayOfWeek: number; // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
   dayLabel: string;
   time: string;
@@ -37,6 +38,7 @@ export const COMMUNITY_COURSES: CommunityCourse[] = [
   {
     code: "A",
     name: "聯合夯社區 快樂學習號",
+    shortName: "快樂學習",
     dayOfWeek: 1,
     dayLabel: "週一",
     time: "上午 09:30–11:30",
@@ -47,6 +49,7 @@ export const COMMUNITY_COURSES: CommunityCourse[] = [
   {
     code: "B",
     name: "舒活伸展",
+    shortName: "舒活伸展",
     dayOfWeek: 1,
     dayLabel: "週一",
     time: "下午 14:30–16:30",
@@ -57,6 +60,7 @@ export const COMMUNITY_COURSES: CommunityCourse[] = [
   {
     code: "C",
     name: "舞動魅力青春不老",
+    shortName: "舞動魅力",
     dayOfWeek: 2,
     dayLabel: "週二",
     time: "上午 09:30–11:30",
@@ -67,6 +71,7 @@ export const COMMUNITY_COURSES: CommunityCourse[] = [
   {
     code: "D",
     name: "大家來唱歌",
+    shortName: "大家唱歌",
     dayOfWeek: 2,
     dayLabel: "週二",
     time: "下午 14:30–16:30",
@@ -77,6 +82,7 @@ export const COMMUNITY_COURSES: CommunityCourse[] = [
   {
     code: "E",
     name: "肌力強化運動",
+    shortName: "肌力運動",
     dayOfWeek: 4,
     dayLabel: "週四",
     time: "上午 09:30–11:30",
@@ -87,6 +93,7 @@ export const COMMUNITY_COURSES: CommunityCourse[] = [
   {
     code: "F",
     name: "樂活日語班",
+    shortName: "樂活日語",
     dayOfWeek: 5,
     dayLabel: "週五",
     time: "下午 14:30–16:30",

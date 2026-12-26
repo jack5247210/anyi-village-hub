@@ -372,7 +372,7 @@ export default function CalendarSection() {
         <div className="grid grid-cols-7 gap-1.5">
           {cells.map((day, index) => {
             if (day === null) {
-              return <div key={`empty-${index}`} className="h-20 sm:h-24" />;
+              return <div key={`empty-${index}`} className="min-h-[84px] sm:min-h-[108px]" />;
             }
 
             const dateKey = toDateKey(viewYear, viewMonth, day);
@@ -395,7 +395,7 @@ export default function CalendarSection() {
                 key={dateKey}
                 type="button"
                 onClick={() => setSelectedKey(dateKey)}
-                className={`relative flex h-20 flex-col justify-between rounded-xl p-1.5 text-left transition sm:h-24 sm:p-2 ${
+                className={`relative flex min-h-[84px] flex-col justify-between rounded-xl p-1.5 text-left transition sm:min-h-[108px] sm:p-2 ${
                   isToday
                     ? "border-2 border-[#9F2B2B] bg-[#FCF5F2] shadow-xs"
                     : isPast
@@ -473,17 +473,18 @@ export default function CalendarSection() {
                         {ev.shortLabel}
                       </p>
                     ))}
-                    {dayCourses.length > 0 && (
+                    {dayCourses.map((course) => (
                       <p
+                        key={course.code}
                         className={`truncate rounded px-1 py-0.5 text-[10px] font-medium leading-tight ${
                           isPast
                             ? "bg-emerald-50/50 text-emerald-700/50"
                             : "bg-emerald-50 text-[#1E5245]"
                         }`}
                       >
-                        課・{dayCourses[0].name.slice(0, 4)}
+                        課・{course.shortName}
                       </p>
-                    )}
+                    ))}
                   </div>
                 </div>
               </button>
