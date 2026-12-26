@@ -6,6 +6,8 @@ export type MapCategory =
   | "restroom"
   | "youbike";
 
+export type GarbageTripId = 1 | 2 | 3;
+
 export interface MapPoint {
   id: string;
   name: string;
@@ -17,9 +19,12 @@ export interface MapPoint {
   schedule?: string;
   phone?: string;
   description: string;
-  /** Used to draw the daily garbage truck route order on the map */
+  /** Official Kaohsiung EPA trip number (1=下午, 2=傍晚主力, 3=夜間) */
+  garbageTrip?: GarbageTripId;
   routeOrder?: number;
   routeTime?: string;
+  /** Whether to also show in the "全部點位" overview (keeps overview uncluttered) */
+  showInAll?: boolean;
 }
 
 export const MAP_CATEGORIES: {
@@ -36,88 +41,118 @@ export const MAP_CATEGORIES: {
   { key: "youbike", label: "YouBike", color: "#475569" },
 ];
 
+export const GARBAGE_TRIPS: {
+  id: GarbageTripId;
+  label: string;
+  timeRange: string;
+  count: number;
+  summary: string;
+}[] = [
+  {
+    id: 1,
+    label: "第 1 車次（下午）",
+    timeRange: "16:05–16:13",
+    count: 3,
+    summary: "同盟二路沿線（客家文物館 → 公賣局配銷所 → 興安街口）",
+  },
+  {
+    id: 2,
+    label: "第 2 車次（傍晚主力）",
+    timeRange: "18:32–19:34",
+    count: 26,
+    summary: "北平二街 → 興安街 → 漢口街 → 哈爾濱街 → 察哈爾二街 → 自立一路 → 唐山街",
+  },
+  {
+    id: 3,
+    label: "第 3 車次（夜間）",
+    timeRange: "21:12–21:19",
+    count: 4,
+    summary: "綏遠二街 180、196 號 → 宣化街 142、109 號",
+  },
+];
+
 export const GARBAGE_ROUTE_INFO = {
+  dataSource: "高雄市政府環境保護局開放資料（三民西區・第七責任區・安宜里）",
   teamName: "高雄市環保局三民西區清潔隊",
   teamPhone: "07-3164347",
   teamAddress: "高雄市三民區察哈爾二街99號",
   generalDays: "週一、二、四、五、六（週三、週日固定停收）",
-  recycleDays: "資源回收：週一、週四",
+  recycleDays: "資源回收日：週一、週四",
   liveTrackerUrl: "https://ksepb.kcg.gov.tw/",
-  note: "以下為安宜里周邊主要行駛順序與表定時間（實際到達時間可能因路況略有加減 5 分鐘，可在 data/mapPoints.ts 依里內巷口微調）。",
+  note: "資料來源為高雄市政府環保局「高雄市三民西區垃圾清運路線及時間」官方開放資料（安宜里共 33 個清運點、分 3 個車次）。實際到達時間可能因路況略有誤差，建議提前 5 分鐘等候。",
 };
 
+function makeGarbageStop(
+  trip: GarbageTripId,
+  order: number,
+  time: string,
+  place: string,
+  lat: number,
+  lng: number,
+  showInAll = false
+): MapPoint {
+  return {
+    id: `garbage-t${trip}-s${order}`,
+    name: `${order}. ${place}`,
+    categories: ["garbage"],
+    subLabel: `第${trip}車次 ${time}`,
+    address: `高雄市三民區${place.replace(/\(.*?\)/g, "")}`,
+    lat,
+    lng,
+    garbageTrip: trip,
+    routeOrder: order,
+    routeTime: time,
+    schedule: `一般垃圾：週一、二、四、五、六 ${time}（週三、日停收）｜資源回收：週一、四`,
+    description: `高雄市政府環保局三民西區第七責任區（第 ${trip} 車次）第 ${order} 站，表定停留時間 ${time}。`,
+    showInAll,
+  };
+}
+
 export const MAP_POINTS: MapPoint[] = [
-  // === 垃圾車每日清運路線（依行駛順序 1 → 5 連線顯示） ===
-  {
-    id: "garbage-stop-1",
-    name: "第 1 站｜博愛一路／綏遠二街口",
-    categories: ["garbage"],
-    subLabel: "垃圾車 16:25",
-    address: "高雄市三民區博愛一路與綏遠二街口",
-    lat: 22.6502,
-    lng: 120.3022,
-    routeOrder: 1,
-    routeTime: "16:25",
-    schedule: "週一、二、四、五、六 約 16:25（週三、日停收）",
-    description:
-      "三民西區清運路線進入綏遠二街的第一站，提供一般垃圾與廚餘收運，週一、週四同步收運資源回收。",
-  },
-  {
-    id: "garbage-stop-2",
-    name: "第 2 站｜綏遠二街／北平二街5巷口",
-    categories: ["garbage"],
-    subLabel: "垃圾車 16:28",
-    address: "高雄市三民區綏遠二街與北平二街5巷口",
-    lat: 22.65035,
-    lng: 120.2995,
-    routeOrder: 2,
-    routeTime: "16:28",
-    schedule: "週一、二、四、五、六 約 16:28（週三、日停收）",
-    description:
-      "沿綏遠二街往西行駛之停靠點，鄰近安宜里東側住宅區。",
-  },
-  {
-    id: "garbage-stop-3",
-    name: "第 3 站｜綏遠二街／自立一路口（近里辦公室）",
-    categories: ["garbage"],
-    subLabel: "垃圾車 16:35",
-    address: "高雄市三民區綏遠二街與自立一路口",
-    lat: 22.6501,
-    lng: 120.2957,
-    routeOrder: 3,
-    routeTime: "16:35",
-    schedule: "週一、二、四、五、六 約 16:35（週三、日停收）",
-    description:
-      "安宜里西側與里辦公室周邊主要清運點，含一般垃圾、廚餘與資源回收（週一、四）。",
-  },
-  {
-    id: "garbage-stop-4",
-    name: "第 4 站｜十全二路 96 號周邊（近十全國小）",
-    categories: ["garbage"],
-    subLabel: "垃圾車 16:42",
-    address: "高雄市三民區十全二路 96 號周邊",
-    lat: 22.6468,
-    lng: 120.2974,
-    routeOrder: 4,
-    routeTime: "16:42",
-    schedule: "週一、二、四、五、六 約 16:42（週三、日停收）",
-    description:
-      "轉入十全二路路段之定點收運站，方便十全國小與南側住戶倒垃圾。",
-  },
-  {
-    id: "garbage-stop-5",
-    name: "第 5 站｜十全二路／哈爾濱街口（近區公所）",
-    categories: ["garbage"],
-    subLabel: "垃圾車 16:47",
-    address: "高雄市三民區十全二路與哈爾濱街口",
-    lat: 22.6469,
-    lng: 120.2999,
-    routeOrder: 5,
-    routeTime: "16:47",
-    schedule: "週一、二、四、五、六 約 16:47（週三、日停收）",
-    description:
-      "鄰近三民區公所與哈爾濱街口之收運點，完成本區段清運後接續往博愛一路方向行駛。",
-  },
+  // =========================================================================
+  // 垃圾車官方路線：第 1 車次（下午 16:05–16:13，共 3 站）
+  // =========================================================================
+  makeGarbageStop(1, 1, "16:05-16:07", "同盟二路215號(客家文物館)", 22.6512, 120.2968, true),
+  makeGarbageStop(1, 2, "16:08-16:09", "同盟二路147號(公賣局配銷所)", 22.65105, 120.2979),
+  makeGarbageStop(1, 3, "16:10-16:13", "同盟二路與興安街口", 22.65095, 120.29848),
+
+  // =========================================================================
+  // 垃圾車官方路線：第 2 車次（傍晚主力 18:32–19:34，共 26 站）
+  // =========================================================================
+  makeGarbageStop(2, 1, "18:32-18:35", "北平二街122號", 22.65055, 120.29865, true),
+  makeGarbageStop(2, 2, "18:35-18:38", "興安街89巷口", 22.65025, 120.29843),
+  makeGarbageStop(2, 3, "18:38-18:41", "興安街65巷口", 22.64961, 120.29837),
+  makeGarbageStop(2, 4, "18:41-18:43", "興安街37巷口", 22.64896, 120.29832),
+  makeGarbageStop(2, 5, "18:43-18:46", "興安街13巷口", 22.64832, 120.29827),
+  makeGarbageStop(2, 6, "18:46-18:48", "興安街13巷與漢口街口", 22.64838, 120.29742),
+  makeGarbageStop(2, 7, "18:48-18:50", "漢口街與宣化街口", 22.64872, 120.29745),
+  makeGarbageStop(2, 8, "18:50-18:53", "漢口街與綏遠二街口", 22.64932, 120.29748),
+  makeGarbageStop(2, 9, "18:53-18:55", "漢口街與興安街65巷口", 22.64965, 120.29751),
+  makeGarbageStop(2, 10, "18:55-18:57", "漢口街與唐山街口", 22.64995, 120.29754),
+  makeGarbageStop(2, 11, "18:57-18:59", "漢口街與興安街89巷口", 22.65028, 120.29757),
+  makeGarbageStop(2, 12, "19:00-19:02", "北平二街155號", 22.6505, 120.2976),
+  makeGarbageStop(2, 13, "19:03-19:05", "同盟路109號", 22.65085, 120.2992),
+  makeGarbageStop(2, 14, "19:06-19:09", "哈爾濱街385巷口", 22.65015, 120.29958),
+  makeGarbageStop(2, 15, "19:09-19:11", "哈爾濱街367巷口", 22.64951, 120.29953),
+  makeGarbageStop(2, 16, "19:11-19:14", "哈爾濱街345巷口", 22.64887, 120.29948),
+  makeGarbageStop(2, 17, "19:14-19:16", "哈爾濱街225巷口", 22.64823, 120.29943),
+  makeGarbageStop(2, 18, "19:17-19:18", "察哈爾二街196號", 22.64758, 120.29845),
+  makeGarbageStop(2, 19, "19:18-19:21", "察哈爾二街289巷口", 22.64755, 120.29715),
+  makeGarbageStop(2, 20, "19:21-19:23", "自立一路484號", 22.6484, 120.29635),
+  makeGarbageStop(2, 21, "19:23-19:25", "自立一路與綏遠二街口", 22.64935, 120.29642),
+  makeGarbageStop(2, 22, "19:25-19:27", "自立一路542號", 22.65045, 120.29648),
+  makeGarbageStop(2, 23, "19:27-19:29", "北平二街195號", 22.65042, 120.2967),
+  makeGarbageStop(2, 24, "19:30-19:32", "唐山街62號", 22.64995, 120.29695),
+  makeGarbageStop(2, 25, "19:32-19:33", "唐山街36號", 22.64993, 120.29795),
+  makeGarbageStop(2, 26, "19:33-19:34", "唐山街1號", 22.6499, 120.29915),
+
+  // =========================================================================
+  // 垃圾車官方路線：第 3 車次（夜間 21:12–21:19，共 4 站）
+  // =========================================================================
+  makeGarbageStop(3, 1, "21:12-21:13", "綏遠二街180號", 22.64932, 120.2972, true),
+  makeGarbageStop(3, 2, "21:13-21:15", "綏遠二街196號", 22.64933, 120.29675),
+  makeGarbageStop(3, 3, "21:16-21:18", "宣化街142號", 22.64872, 120.29705),
+  makeGarbageStop(3, 4, "21:18-21:19", "宣化街109號", 22.6487, 120.2979),
 
   // === 緊急避難點 ===
   {
@@ -131,6 +166,7 @@ export const MAP_POINTS: MapPoint[] = [
     phone: "07-3229476",
     description:
       "安宜里主要里民活動中心與指定緊急避難收容處所，地震或風水災應變時開放收容。",
+    showInAll: true,
   },
   {
     id: "shelter-shiquan-school",
@@ -143,6 +179,7 @@ export const MAP_POINTS: MapPoint[] = [
     schedule: "災害應變時開放收容；校內警衛室周邊設有 AED",
     description:
       "安宜里指定大型地震與風水災緊急避難收容學校，校內同步配備公共 AED 急救設備。",
+    showInAll: true,
   },
 
   // === AED 急救設備 ===
@@ -157,6 +194,7 @@ export const MAP_POINTS: MapPoint[] = [
     schedule: "週一至週五 08:00–17:30",
     description:
       "行政中心一樓大廳設有公共 AED（自動體外心臟電擊去顫器），緊急時可撥打 119 同步指引。",
+    showInAll: true,
   },
 
   // === 免費飲水機 & 免費廁所 ===
@@ -171,6 +209,7 @@ export const MAP_POINTS: MapPoint[] = [
     schedule: "週一至週五 08:00–17:30",
     description:
       "政府機關大樓各洽公樓層均設有定期檢驗的免費飲水機，並配備無障礙與特優級公廁。",
+    showInAll: true,
   },
   {
     id: "water-restroom-houyi-mrt",
@@ -183,6 +222,7 @@ export const MAP_POINTS: MapPoint[] = [
     schedule: "捷運營運時間 05:55–24:00（免刷卡進站即可使用）",
     description:
       "地下一樓大廳非付費區（近 2 號出口方向）設有公廁與無障礙廁所，穿堂層詢問處旁亦提供免費飲水機。",
+    showInAll: true,
   },
   {
     id: "water-restroom-hakka-museum",
@@ -196,6 +236,7 @@ export const MAP_POINTS: MapPoint[] = [
     phone: "07-3165666",
     description:
       "緊鄰安宜里北側愛河畔與活動中心，園區設有免費公廁（含無障礙設施），館舍開放時內部備有飲水機。",
+    showInAll: true,
   },
   {
     id: "restroom-sanmin-park",
@@ -208,6 +249,7 @@ export const MAP_POINTS: MapPoint[] = [
     schedule: "24 小時開放",
     description:
       "園區內設有市府列管之免費公共廁所，緊鄰愛河自行車道，方便散步、慢跑與遛小孩民眾就近使用。",
+    showInAll: true,
   },
 
   // === YouBike ===
@@ -222,6 +264,7 @@ export const MAP_POINTS: MapPoint[] = [
     schedule: "24 小時開放",
     description:
       "距離安宜里最近的捷運轉乘 YouBike 站點，方便通勤族往返後驛商圈與高雄車站。",
+    showInAll: true,
   },
   {
     id: "youbike-sanmin-park",
@@ -234,6 +277,7 @@ export const MAP_POINTS: MapPoint[] = [
     schedule: "24 小時開放",
     description:
       "緊鄰愛河自行車道與三民公園，適合沿愛河騎車通勤或運動散步。",
+    showInAll: true,
   },
   {
     id: "youbike-ziyou-chahaer",
@@ -244,7 +288,7 @@ export const MAP_POINTS: MapPoint[] = [
     lat: 22.6491,
     lng: 120.3065,
     schedule: "24 小時開放",
-    description:
-      "鄰近自由一路與後驛生活圈之 YouBike 2.0 租賃站點。",
+    description: "鄰近自由一路與後驛生活圈之 YouBike 2.0 租賃站點。",
+    showInAll: true,
   },
 ];

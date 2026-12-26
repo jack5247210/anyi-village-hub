@@ -62,21 +62,23 @@ export default function InteractiveMapClient({
 
     layer.clearLayers();
 
-    // Draw connected route polyline for garbage truck stops when showing garbage or all
-    const garbageStops = points
-      .filter((p) => p.categories.includes("garbage") && p.routeOrder != null)
-      .sort((a, b) => (a.routeOrder ?? 0) - (b.routeOrder ?? 0));
+    // Draw connected route polyline only when inspecting a specific garbage truck trip
+    if (activeCategory === "garbage") {
+      const garbageStops = points
+        .filter((p) => p.categories.includes("garbage") && p.routeOrder != null)
+        .sort((a, b) => (a.routeOrder ?? 0) - (b.routeOrder ?? 0));
 
-    if (garbageStops.length >= 2) {
-      const latlngs = garbageStops.map(
-        (s) => [s.lat, s.lng] as [number, number]
-      );
-      L.polyline(latlngs, {
-        color: "#d97706",
-        weight: activeCategory === "garbage" ? 4 : 2.5,
-        opacity: activeCategory === "garbage" ? 0.9 : 0.45,
-        dashArray: "8, 8",
-      }).addTo(layer);
+      if (garbageStops.length >= 2) {
+        const latlngs = garbageStops.map(
+          (s) => [s.lat, s.lng] as [number, number]
+        );
+        L.polyline(latlngs, {
+          color: "#d97706",
+          weight: 3.5,
+          opacity: 0.85,
+          dashArray: "7, 7",
+        }).addTo(layer);
+      }
     }
 
     points.forEach((pt) => {

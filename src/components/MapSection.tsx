@@ -5,8 +5,10 @@ import { useState } from "react";
 import { Clock, ExternalLink, MapPin, Navigation, Phone } from "lucide-react";
 import {
   GARBAGE_ROUTE_INFO,
+  GARBAGE_TRIPS,
   MAP_CATEGORIES,
   MAP_POINTS,
+  type GarbageTripId,
   type MapCategory,
   type MapPoint,
 } from "@/data/mapPoints";
@@ -24,25 +26,46 @@ export default function MapSection() {
   const [activeCategory, setActiveCategory] = useState<"all" | MapCategory>(
     "all"
   );
+  const [activeTrip, setActiveTrip] = useState<GarbageTripId>(2);
   const [selectedPoint, setSelectedPoint] = useState<MapPoint | null>(
-    MAP_POINTS[0]
+    MAP_POINTS.find((p) => p.showInAll) ?? MAP_POINTS[0]
   );
 
   const visiblePoints =
     activeCategory === "all"
-      ? MAP_POINTS
+      ? MAP_POINTS.filter((p) => p.showInAll)
+      : activeCategory === "garbage"
+      ? MAP_POINTS.filter(
+          (p) => p.categories.includes("garbage") && p.garbageTrip === activeTrip
+        )
       : MAP_POINTS.filter((p) => p.categories.includes(activeCategory));
 
   const handleCategoryChange = (cat: "all" | MapCategory) => {
     setActiveCategory(cat);
     const nextList =
       cat === "all"
-        ? MAP_POINTS
+        ? MAP_POINTS.filter((p) => p.showInAll)
+        : cat === "garbage"
+        ? MAP_POINTS.filter(
+            (p) =>
+              p.categories.includes("garbage") && p.garbageTrip === activeTrip
+          )
         : MAP_POINTS.filter((p) => p.categories.includes(cat));
     if (selectedPoint && !nextList.some((p) => p.id === selectedPoint.id)) {
       setSelectedPoint(nextList[0] ?? null);
     }
   };
+
+  const handleTripChange = (tripId: GarbageTripId) => {
+    setActiveTrip(tripId);
+    const nextList = MAP_POINTS.filter(
+      (p) => p.categories.includes("garbage") && p.garbageTrip === tripId
+    );
+    setSelectedPoint(nextList[0] ?? null);
+  };
+
+  const currentTripMeta =
+    GARBAGE_TRIPS.find((t) => t.id === activeTrip) ?? GARBAGE_TRIPS[1];
 
   return (
     <div className="space-y-8">
@@ -53,7 +76,8 @@ export default function MapSection() {
             安宜里生活地圖
           </h1>
           <p className="mt-1.5 text-sm text-stone-500">
-            垃圾車每日行駛路線、AED 急救設備、緊急避難點、免費飲水機與免費廁所。
+            垃圾車官方清運路線（3 車次共 33 站）、AED 急救設備、緊急避難點、免費飲水機、免費廁所與
+            YouBike。
           </p>
         </div>
 
@@ -82,13 +106,18 @@ export default function MapSection() {
         </div>
       </header>
 
-      {/* Daily Garbage Truck Schedule Banner (shown when garbage route is selected) */}
+      {/* Official Garbage Truck Trip Switcher & Schedule */}
       {activeCategory === "garbage" && (
-        <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-5 space-y-2.5 text-sm">
+        <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-5 space-y-4 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-bold text-stone-900">
-              每日垃圾車行駛方向（依地圖編號 1 → 5 依序停靠）
-            </p>
+            <div>
+              <p className="text-[11px] font-semibold text-amber-800">
+                {GARBAGE_ROUTE_INFO.dataSource}
+              </p>
+              <p className="mt-0.5 font-bold text-stone-900">
+                安宜里每日垃圾車清運路線（共 3 個車次・33 個停靠點）
+              </p>
+            </div>
             <a
               href={GARBAGE_ROUTE_INFO.liveTrackerUrl}
               target="_blank"
@@ -99,14 +128,49 @@ export default function MapSection() {
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-stone-700">
-            <span>一般垃圾與廚餘：{GARBAGE_ROUTE_INFO.generalDays}</span>
-            <span>{GARBAGE_ROUTE_INFO.recycleDays}</span>
-            <span>
-              {GARBAGE_ROUTE_INFO.teamName}：{GARBAGE_ROUTE_INFO.teamPhone}
-            </span>
+
+          {/* Trip selector buttons */}
+          <div className="grid gap-2 sm:grid-cols-3">
+            {GARBAGE_TRIPS.map((trip) => {
+              const selected = trip.id === activeTrip;
+              return (
+                <button
+                  key={trip.id}
+                  type="button"
+                  onClick={() => handleTripChange(trip.id)}
+                  className={`rounded-xl border px-3.5 py-2.5 text-left transition ${
+                    selected
+                      ? "border-amber-600 bg-white shadow-xs"
+                      : "border-amber-200/70 bg-white/50 hover:bg-white"
+                  }`}
+                >
+                  <p className="text-xs font-bold text-stone-900">
+                    {trip.label}
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-amber-700">
+                    {trip.timeRange} ・ {trip.count} 站
+                  </p>
+                </button>
+              );
+            })}
           </div>
-          <p className="text-xs text-stone-500">{GARBAGE_ROUTE_INFO.note}</p>
+
+          <div className="space-y-1 text-xs text-stone-700">
+            <p>
+              <span className="font-semibold text-stone-900">本車次路線：</span>
+              {currentTripMeta.summary}
+            </p>
+            <div className="flex flex-wrap gap-x-5 gap-y-1 text-stone-600">
+              <span>一般垃圾與廚餘：{GARBAGE_ROUTE_INFO.generalDays}</span>
+              <span>{GARBAGE_ROUTE_INFO.recycleDays}</span>
+              <span>
+                {GARBAGE_ROUTE_INFO.teamName}：{GARBAGE_ROUTE_INFO.teamPhone}
+              </span>
+            </div>
+            <p className="pt-1 text-[11px] text-stone-500">
+              {GARBAGE_ROUTE_INFO.note}
+            </p>
+          </div>
         </div>
       )}
 
@@ -147,7 +211,9 @@ export default function MapSection() {
 
               <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col">
                 <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${selectedPoint.lat},${selectedPoint.lng}`}
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                    selectedPoint.address
+                  )}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1E5245] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#173f35]"
