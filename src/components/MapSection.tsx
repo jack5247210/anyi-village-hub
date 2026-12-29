@@ -351,58 +351,46 @@ export default function MapSection() {
               </a>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
-              <div className="space-y-4">
-                <div className="space-y-3">
-                  {SHELTER_SOURCE_INFO.airRaidSituations.map((s) => (
-                    <div
-                      key={s.place}
-                      className="rounded-xl border border-stone-200/80 bg-[#F7F6F2] p-3.5"
-                    >
-                      <p className="text-sm font-bold text-stone-900">
-                        {s.place}
-                      </p>
-                      <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-stone-600 list-disc pl-4">
-                        {s.items.map((line, i) => (
-                          <li key={i}>{line}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl border border-orange-200/70 bg-orange-50/40 p-3.5">
-                    <p className="text-xs font-bold text-orange-900">
-                      避難位置 4 原則
+            <div className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-3">
+                {SHELTER_SOURCE_INFO.airRaidSituations.map((s) => (
+                  <div
+                    key={s.place}
+                    className="rounded-xl border border-stone-200/80 bg-[#F7F6F2] p-3.5"
+                  >
+                    <p className="text-sm font-bold text-stone-900">
+                      {s.place}
                     </p>
-                    <ul className="mt-1.5 space-y-1 text-xs text-stone-700">
-                      {SHELTER_SOURCE_INFO.airRaidPrinciples.map((p) => (
-                        <li key={p}>{p}</li>
+                    <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-stone-600 list-disc pl-4">
+                      {s.items.map((line, i) => (
+                        <li key={i}>{line}</li>
                       ))}
                     </ul>
                   </div>
-                  <div className="rounded-xl border border-orange-200/70 bg-orange-50/40 p-3.5">
-                    <p className="text-xs font-bold text-orange-900">
-                      防護姿勢 4 步驟
-                    </p>
-                    <ul className="mt-1.5 space-y-1 text-xs text-stone-700">
-                      {SHELTER_SOURCE_INFO.airRaidPosture.map((p) => (
-                        <li key={p}>{p}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+                ))}
               </div>
 
-              {/* Official infographic poster */}
-              <div className="overflow-hidden rounded-xl border border-stone-200 bg-[#FAF3E0]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={SHELTER_SOURCE_INFO.airRaidGuidePoster}
-                  alt="防空避難行動指引圖卡"
-                  className="w-full h-auto object-contain"
-                />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-orange-200/70 bg-orange-50/40 p-3.5">
+                  <p className="text-xs font-bold text-orange-900">
+                    避難位置 4 原則
+                  </p>
+                  <ul className="mt-1.5 space-y-1 text-xs text-stone-700">
+                    {SHELTER_SOURCE_INFO.airRaidPrinciples.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-xl border border-orange-200/70 bg-orange-50/40 p-3.5">
+                  <p className="text-xs font-bold text-orange-900">
+                    防護姿勢 4 步驟
+                  </p>
+                  <ul className="mt-1.5 space-y-1 text-xs text-stone-700">
+                    {SHELTER_SOURCE_INFO.airRaidPosture.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </div>
           </section>

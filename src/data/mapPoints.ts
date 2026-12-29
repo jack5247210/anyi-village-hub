@@ -95,7 +95,6 @@ export const SHELTER_SOURCE_INFO = {
     { name: "自來水公司", phone: "1910" },
     { name: "中華電信", phone: "123" },
   ],
-  airRaidGuidePoster: "/guides/air-raid-guide.jpg",
   airRaidSituations: [
     {
       place: "室內",
