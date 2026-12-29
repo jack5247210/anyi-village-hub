@@ -71,6 +71,13 @@ export const GARBAGE_TRIPS: {
   },
 ];
 
+export const SHELTER_SOURCE_INFO = {
+  title: "內政部警政署「防空疏散避難專區」",
+  url: "https://adr.npa.gov.tw/adr-web/Map_Shelter.html?ll=22.6490,120.2982&z=16",
+  precinct: "高雄市政府警察局三民第一分局",
+  note: "防空避難室資料來源為內政部警政署防空疏散避難設施互動地圖（安宜里共列管 5 處，合計可容納 1,788 人）。平時多屬社區大樓地下室，未經開放或防空警報發布前請勿擅自進入。",
+};
+
 export const GARBAGE_ROUTE_INFO = {
   dataSource: "高雄市政府環境保護局開放資料（三民西區・第七責任區・安宜里）",
   teamName: "高雄市環保局三民西區清潔隊",
@@ -154,25 +161,90 @@ export const MAP_POINTS: MapPoint[] = [
   makeGarbageStop(3, 3, "21:16-21:18", "宣化街142號", 22.64872, 120.29705),
   makeGarbageStop(3, 4, "21:18-21:19", "宣化街109號", 22.6487, 120.2979),
 
-  // === 緊急避難點 ===
+  // === 緊急避難點（含內政部警政署列管防空避難室 5 處 + 防災收容所 2 處） ===
+  {
+    id: "npa-shelter-xing-an-85",
+    name: "防空避難室｜興安街 85 號大樓",
+    categories: ["shelter"],
+    subLabel: "防空避難室・容納 1,046 人",
+    address: "高雄市三民區興安街85號",
+    lat: 22.650124,
+    lng: 120.29885,
+    schedule: "地下 1、2 樓（防空警報發布或演習管制時開放）",
+    description:
+      "安宜里容納人數最多之列管防空避難處所（編號 P05A11511622，轄管：三民第一分局）。資料來源：內政部警政署防空疏散避難專區。",
+    showInAll: true,
+  },
+  {
+    id: "npa-shelter-chahaer-132",
+    name: "防空避難室｜察哈爾二街 132 號公寓",
+    categories: ["shelter"],
+    subLabel: "防空避難室・容納 399 人",
+    address: "高雄市三民區察哈爾二街132號",
+    lat: 22.64805,
+    lng: 120.299645,
+    schedule: "地下 1 樓（防空警報發布或演習管制時開放）",
+    description:
+      "列管防空避難處所（編號 P05A11511572，轄管：三民第一分局）。資料來源：內政部警政署防空疏散避難專區。",
+    showInAll: true,
+  },
+  {
+    id: "npa-shelter-zili-542-1",
+    name: "防空避難室｜上京正居（自立一路 542-1 號）",
+    categories: ["shelter"],
+    subLabel: "防空避難室・容納 220 人",
+    address: "高雄市三民區自立一路542-1號",
+    lat: 22.650252,
+    lng: 120.297091,
+    schedule: "地下 1 樓（防空警報發布或演習管制時開放）",
+    description:
+      "列管防空避難處所（編號 P05A11511563，轄管：三民第一分局）。資料來源：內政部警政署防空疏散避難專區。",
+    showInAll: true,
+  },
+  {
+    id: "npa-shelter-hankou-342",
+    name: "防空避難室｜宿善大廈（漢口街 342 號）",
+    categories: ["shelter"],
+    subLabel: "防空避難室・容納 80 人",
+    address: "高雄市三民區漢口街342號",
+    lat: 22.650328,
+    lng: 120.297965,
+    schedule: "地下 1 樓（防空警報發布或演習管制時開放）",
+    description:
+      "列管防空避難處所（編號 P05A11511590，轄管：三民第一分局）。資料來源：內政部警政署防空疏散避難專區。",
+    showInAll: true,
+  },
+  {
+    id: "npa-shelter-xing-an-20",
+    name: "防空避難室｜興安街 20 號公寓",
+    categories: ["shelter"],
+    subLabel: "防空避難室・容納 43 人",
+    address: "高雄市三民區興安街20號",
+    lat: 22.648671,
+    lng: 120.29899,
+    schedule: "地下 1 樓（防空警報發布或演習管制時開放）",
+    description:
+      "列管防空避難處所（編號 P05A11511576，轄管：三民第一分局）。資料來源：內政部警政署防空疏散避難專區。",
+    showInAll: true,
+  },
   {
     id: "shelter-activity-center",
-    name: "安宜里活動中心",
+    name: "安宜里活動中心（防災收容點）",
     categories: ["shelter"],
-    subLabel: "緊急避難點",
+    subLabel: "防災收容點",
     address: "高雄市三民區自立一路535號（高雄市客家文物館旁）",
     lat: 22.650359,
     lng: 120.296468,
     phone: "07-3229476",
     description:
-      "安宜里主要里民活動中心與指定緊急避難收容處所，地震或風水災應變時開放收容。",
+      "安宜里主要里民活動中心與指定防災收容處所，地震或風水災應變時開放收容。",
     showInAll: true,
   },
   {
     id: "shelter-shiquan-school",
-    name: "十全國民小學",
+    name: "十全國民小學（防災收容點）",
     categories: ["shelter", "aed"],
-    subLabel: "緊急避難點 / AED",
+    subLabel: "防災收容點 / AED",
     address: "高雄市三民區十全二路162號",
     lat: 22.646638,
     lng: 120.29867,

@@ -8,6 +8,7 @@ import {
   GARBAGE_TRIPS,
   MAP_CATEGORIES,
   MAP_POINTS,
+  SHELTER_SOURCE_INFO,
   type GarbageTripId,
   type MapCategory,
   type MapPoint,
@@ -105,6 +106,29 @@ export default function MapSection() {
           })}
         </div>
       </header>
+
+      {/* Official NPA Air-Raid Shelter Source Banner */}
+      {activeCategory === "shelter" && (
+        <div className="rounded-2xl border border-orange-200/80 bg-orange-50/50 p-5 space-y-2 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-bold text-stone-900">
+              安宜里防空避難室（5 處）與防災收容點（2 處）
+            </p>
+            <a
+              href={SHELTER_SOURCE_INFO.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#1E5245] underline-offset-4 hover:underline"
+            >
+              來源：{SHELTER_SOURCE_INFO.title}
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+          <p className="text-xs leading-relaxed text-stone-600">
+            {SHELTER_SOURCE_INFO.note}
+          </p>
+        </div>
+      )}
 
       {/* Official Garbage Truck Trip Switcher & Schedule */}
       {activeCategory === "garbage" && (
