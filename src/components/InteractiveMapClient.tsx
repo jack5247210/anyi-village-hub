@@ -126,7 +126,10 @@ export default function InteractiveMapClient({
       });
     });
 
-    if (selectedId) {
+    if (points.length >= 2 && activeCategory === "garbage") {
+      const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng]));
+      map.fitBounds(bounds, { padding: [32, 32], maxZoom: 17 });
+    } else if (selectedId) {
       const target = points.find((p) => p.id === selectedId);
       if (target) {
         map.panTo([target.lat, target.lng], { animate: true });

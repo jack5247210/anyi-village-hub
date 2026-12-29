@@ -369,10 +369,15 @@ export default function CalendarSection() {
         </div>
 
         {/* Days Grid */}
-        <div className="grid grid-cols-7 gap-1.5">
+        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
           {cells.map((day, index) => {
             if (day === null) {
-              return <div key={`empty-${index}`} className="min-h-[84px] sm:min-h-[108px]" />;
+              return (
+                <div
+                  key={`empty-${index}`}
+                  className="min-h-[64px] sm:min-h-[108px]"
+                />
+              );
             }
 
             const dateKey = toDateKey(viewYear, viewMonth, day);
@@ -395,7 +400,7 @@ export default function CalendarSection() {
                 key={dateKey}
                 type="button"
                 onClick={() => setSelectedKey(dateKey)}
-                className={`relative flex min-h-[84px] flex-col justify-between rounded-xl p-1.5 text-left transition sm:min-h-[108px] sm:p-2 ${
+                className={`relative flex min-h-[64px] flex-col items-center justify-between rounded-xl p-1 text-center transition sm:min-h-[108px] sm:items-stretch sm:p-2 sm:text-left ${
                   isToday
                     ? "border-2 border-[#9F2B2B] bg-[#FCF5F2] shadow-xs"
                     : isPast
@@ -407,7 +412,7 @@ export default function CalendarSection() {
                     : ""
                 }`}
               >
-                <div className="flex w-full items-start justify-between">
+                <div className="flex w-full items-start justify-center sm:justify-between">
                   <div>
                     <span
                       className={`block text-xs font-bold leading-none tabular-nums sm:text-sm ${
@@ -423,7 +428,7 @@ export default function CalendarSection() {
                       {day}
                     </span>
                     <span
-                      className={`mt-0.5 block text-[10px] leading-tight ${
+                      className={`mt-0.5 block text-[9px] leading-tight sm:text-[10px] ${
                         isPast
                           ? "text-stone-400/80"
                           : lunar.dayNum === 1 || lunar.dayNum === 15
@@ -436,7 +441,7 @@ export default function CalendarSection() {
                   </div>
 
                   {isToday && (
-                    <span className="rounded bg-[#9F2B2B] px-1 py-0.5 text-[9px] font-bold leading-none text-white">
+                    <span className="hidden rounded bg-[#9F2B2B] px-1 py-0.5 text-[9px] font-bold leading-none text-white sm:inline">
                       今
                     </span>
                   )}
@@ -444,7 +449,7 @@ export default function CalendarSection() {
 
                 {/* Bottom markers */}
                 <div className="w-full space-y-0.5 overflow-hidden">
-                  <div className="flex items-center gap-1 sm:hidden">
+                  <div className="flex items-center justify-center gap-1 sm:hidden">
                     {hasHoliday && (
                       <span className="h-1.5 w-1.5 rounded-full bg-[#9F2B2B]" />
                     )}
