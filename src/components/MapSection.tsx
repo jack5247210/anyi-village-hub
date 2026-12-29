@@ -135,7 +135,7 @@ export default function MapSection() {
           {/* Emergency centers + official source links */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-orange-200/60 pt-3 text-xs">
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-stone-700">
-              {SHELTER_SOURCE_INFO.emergencyCenters.map((c) => (
+              {SHELTER_SOURCE_INFO.emergencyCenters.slice(0, 2).map((c) => (
                 <a
                   key={c.phone}
                   href={`tel:${c.phone.replace(/[^0-9]/g, "")}`}
@@ -325,6 +325,130 @@ export default function MapSection() {
           );
         })}
       </div>
+
+      {/* Detailed Air-Raid Shelter Guide & Official Emergency Organization Contacts */}
+      {activeCategory === "shelter" && (
+        <div className="space-y-6 pt-2">
+          {/* 1. Air-Raid Action Guide */}
+          <section className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-4">
+              <div>
+                <p className="text-xs font-semibold text-orange-800">
+                  防空警報響起・若無法及時進入地下室
+                </p>
+                <h2 className="mt-0.5 text-lg font-bold text-stone-900">
+                  防空避難行動指引
+                </h2>
+              </div>
+              <a
+                href={SHELTER_SOURCE_INFO.npaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#1E5245] hover:underline"
+              >
+                來源：{SHELTER_SOURCE_INFO.npaTitle}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+              <div className="space-y-4">
+                <div className="space-y-3">
+                  {SHELTER_SOURCE_INFO.airRaidSituations.map((s) => (
+                    <div
+                      key={s.place}
+                      className="rounded-xl border border-stone-200/80 bg-[#F7F6F2] p-3.5"
+                    >
+                      <p className="text-sm font-bold text-stone-900">
+                        {s.place}
+                      </p>
+                      <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-stone-600 list-disc pl-4">
+                        {s.items.map((line, i) => (
+                          <li key={i}>{line}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-orange-200/70 bg-orange-50/40 p-3.5">
+                    <p className="text-xs font-bold text-orange-900">
+                      避難位置 4 原則
+                    </p>
+                    <ul className="mt-1.5 space-y-1 text-xs text-stone-700">
+                      {SHELTER_SOURCE_INFO.airRaidPrinciples.map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="rounded-xl border border-orange-200/70 bg-orange-50/40 p-3.5">
+                    <p className="text-xs font-bold text-orange-900">
+                      防護姿勢 4 步驟
+                    </p>
+                    <ul className="mt-1.5 space-y-1 text-xs text-stone-700">
+                      {SHELTER_SOURCE_INFO.airRaidPosture.map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              {/* Official infographic poster */}
+              <div className="overflow-hidden rounded-xl border border-stone-200 bg-[#FAF3E0]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={SHELTER_SOURCE_INFO.airRaidGuidePoster}
+                  alt="防空避難行動指引圖卡"
+                  className="w-full h-auto object-contain"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* 2. Kaohsiung Village Disaster Prevention Card - Emergency Contacts */}
+          <section className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-4">
+              <div>
+                <p className="text-xs font-semibold text-[#1E5245]">
+                  安宜里里民防災卡
+                </p>
+                <h2 className="mt-0.5 text-lg font-bold text-stone-900">
+                  緊急聯絡組織資訊
+                </h2>
+              </div>
+              <a
+                href={SHELTER_SOURCE_INFO.kcgUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#1E5245] hover:underline"
+              >
+                來源：{SHELTER_SOURCE_INFO.kcgTitle}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {SHELTER_SOURCE_INFO.emergencyCenters.map((org) => (
+                <a
+                  key={`${org.name}-${org.phone}`}
+                  href={`tel:${org.phone.replace(/[^0-9]/g, "")}`}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-stone-200/80 bg-[#F7F6F2]/70 px-4 py-3 transition hover:border-[#1E5245] hover:bg-white"
+                >
+                  <span className="text-sm font-medium text-stone-800">
+                    {org.name}
+                  </span>
+                  <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold tabular-nums text-[#1E5245]">
+                    <Phone className="h-3.5 w-3.5" />
+                    {org.phone}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
