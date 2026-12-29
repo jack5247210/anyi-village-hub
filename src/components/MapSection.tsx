@@ -107,26 +107,65 @@ export default function MapSection() {
         </div>
       </header>
 
-      {/* Official NPA Air-Raid Shelter Source Banner */}
+      {/* Official Air-Raid & Disaster Shelter Source Banner */}
       {activeCategory === "shelter" && (
-        <div className="rounded-2xl border border-orange-200/80 bg-orange-50/50 p-5 space-y-2 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="rounded-2xl border border-orange-200/80 bg-orange-50/50 p-5 space-y-3.5 text-sm">
+          <div className="space-y-1">
             <p className="font-bold text-stone-900">
-              安宜里防空避難室（5 處）與防災收容點（2 處）
+              安宜里緊急避難資訊（防空避難室 5 處・防災收容處所 2 處）
             </p>
-            <a
-              href={SHELTER_SOURCE_INFO.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#1E5245] underline-offset-4 hover:underline"
-            >
-              來源：{SHELTER_SOURCE_INFO.title}
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
+            <p className="text-xs leading-relaxed text-stone-600">
+              {SHELTER_SOURCE_INFO.note}
+            </p>
           </div>
-          <p className="text-xs leading-relaxed text-stone-600">
-            {SHELTER_SOURCE_INFO.note}
-          </p>
+
+          {/* Evacuation guidelines from Kaohsiung Prevention Card */}
+          <div className="grid gap-2 sm:grid-cols-3">
+            {SHELTER_SOURCE_INFO.guides.map((g) => (
+              <div
+                key={g.type}
+                className="rounded-xl border border-orange-200/70 bg-white/80 px-3 py-2 text-xs"
+              >
+                <span className="font-bold text-orange-800">{g.type}：</span>
+                <span className="text-stone-700">{g.rule}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Emergency centers + official source links */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-orange-200/60 pt-3 text-xs">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-stone-700">
+              {SHELTER_SOURCE_INFO.emergencyCenters.map((c) => (
+                <a
+                  key={c.phone}
+                  href={`tel:${c.phone.replace(/[^0-9]/g, "")}`}
+                  className="font-medium underline-offset-4 hover:text-[#1E5245] hover:underline"
+                >
+                  {c.name}：{c.phone}
+                </a>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={SHELTER_SOURCE_INFO.npaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-[#1E5245] underline-offset-4 hover:underline"
+              >
+                {SHELTER_SOURCE_INFO.npaTitle}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+              <a
+                href={SHELTER_SOURCE_INFO.kcgUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-[#1E5245] underline-offset-4 hover:underline"
+              >
+                {SHELTER_SOURCE_INFO.kcgTitle}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          </div>
         </div>
       )}
 

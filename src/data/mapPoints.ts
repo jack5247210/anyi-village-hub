@@ -72,10 +72,21 @@ export const GARBAGE_TRIPS: {
 ];
 
 export const SHELTER_SOURCE_INFO = {
-  title: "內政部警政署「防空疏散避難專區」",
-  url: "https://adr.npa.gov.tw/adr-web/Map_Shelter.html?ll=22.6490,120.2982&z=16",
+  npaTitle: "內政部警政署「防空疏散避難專區」",
+  npaUrl: "https://adr.npa.gov.tw/adr-web/Map_Shelter.html?ll=22.6490,120.2982&z=16",
+  kcgTitle: "高雄市里政資訊網「里民防災卡」",
+  kcgUrl: "https://mvillagesvc.kcg.gov.tw/KcgVillage/Prevention/Detail?area=05&division=60",
   precinct: "高雄市政府警察局三民第一分局",
-  note: "防空避難室資料來源為內政部警政署防空疏散避難設施互動地圖（安宜里共列管 5 處，合計可容納 1,788 人）。平時多屬社區大樓地下室，未經開放或防空警報發布前請勿擅自進入。",
+  note: "防空避難室（5 處，合計容納 1,788 人）資料來源為內政部警政署；防災收容點（2 處）與疏散指引來源為高雄市政府民政局「里民防災卡」。防空避難室平時多屬大樓地下室，僅於防空警報發布或演習管制期間開放。",
+  guides: [
+    { type: "地震", rule: "前往空曠或公園疏散為主" },
+    { type: "風水災", rule: "就地或前往高處避難為主" },
+    { type: "海嘯", rule: "向東往內陸高處避難" },
+  ],
+  emergencyCenters: [
+    { name: "三民區緊急應變中心", phone: "07-3229575" },
+    { name: "高雄市災害應變中心", phone: "07-8136119" },
+  ],
 };
 
 export const GARBAGE_ROUTE_INFO = {
@@ -229,28 +240,29 @@ export const MAP_POINTS: MapPoint[] = [
   },
   {
     id: "shelter-activity-center",
-    name: "安宜里活動中心（防災收容點）",
+    name: "安宜里活動中心（防災收容處所）",
     categories: ["shelter"],
-    subLabel: "防災收容點",
-    address: "高雄市三民區自立一路535號（高雄市客家文物館旁）",
-    lat: 22.650359,
-    lng: 120.296468,
+    subLabel: "防災收容・地震／風水災／海嘯",
+    address: "高雄市三民區自立一路535號",
+    lat: 22.650353,
+    lng: 120.296483,
     phone: "07-3229476",
+    schedule: "適用災害：地震、風水災、海嘯",
     description:
-      "安宜里主要里民活動中心與指定防災收容處所，地震或風水災應變時開放收容。",
+      "安宜里指定防災避難收容處所。資料來源：高雄市政府民政局「高雄市里政資訊網・里民防災卡」。",
     showInAll: true,
   },
   {
     id: "shelter-shiquan-school",
-    name: "十全國民小學（防災收容點）",
+    name: "高雄市三民區十全國民小學（防災收容處所）",
     categories: ["shelter", "aed"],
-    subLabel: "防災收容點 / AED",
+    subLabel: "防災收容・地震／風水災／海嘯・AED",
     address: "高雄市三民區十全二路162號",
-    lat: 22.646638,
-    lng: 120.29867,
-    schedule: "災害應變時開放收容；校內警衛室周邊設有 AED",
+    lat: 22.646713,
+    lng: 120.298714,
+    schedule: "適用災害：地震、風水災、海嘯；校內警衛室周邊設有 AED",
     description:
-      "安宜里指定大型地震與風水災緊急避難收容學校，校內同步配備公共 AED 急救設備。",
+      "安宜里指定大型防災避難收容處所，校內同步配備公共 AED 急救設備。資料來源：高雄市政府民政局「高雄市里政資訊網・里民防災卡」。",
     showInAll: true,
   },
 

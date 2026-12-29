@@ -113,6 +113,12 @@ export const HOTLINE_GROUPS: HotlineGroup[] = [
         hours: "24 小時",
       },
       {
+        number: "123",
+        name: "中華電信障礙台",
+        description: "市話、寬頻網路與線路障礙報修",
+        hours: "24 小時",
+      },
+      {
         number: "1922",
         name: "防疫專線",
         description: "登革熱、流感疫苗與各類傳染病防疫諮詢",
@@ -134,6 +140,16 @@ export const HOTLINE_GROUPS: HotlineGroup[] = [
         number: "0972-003776",
         name: "周黃俊宇里長手機",
         description: "里內緊急事件聯繫",
+      },
+      {
+        number: "07-3229575",
+        name: "三民區緊急應變中心",
+        description: "颱風豪雨、地震等災害期間區級緊急應變窗口",
+      },
+      {
+        number: "07-8136119",
+        name: "高雄市災害應變中心",
+        description: "高雄市政府防災與重大災害應變專線",
       },
       {
         number: "07-3228160",
