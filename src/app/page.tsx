@@ -297,6 +297,39 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Chief's Service Philosophy & 11 Key Commitments */}
+        <section className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 space-y-6">
+          <div className="border-b border-stone-100 pb-5 space-y-2">
+            <p className="text-xs font-semibold tracking-wider text-[#1E5245]">
+              里長服務理念
+            </p>
+            <h2 className="text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">
+              {VILLAGE_INFO.servicePhilosophy}
+            </h2>
+          </div>
+
+          <ol className="grid gap-3 sm:grid-cols-2">
+            {VILLAGE_INFO.serviceCommitments.map((item, idx) => (
+              <li
+                key={item.title}
+                className="flex items-start gap-3 rounded-2xl border border-stone-200/70 bg-[#F7F6F2]/70 p-4"
+              >
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#1E5245] text-[11px] font-bold tabular-nums text-white">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0 space-y-1">
+                  <h3 className="text-sm font-bold text-stone-900">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-stone-600">
+                    {item.detail}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
       </div>
     </SiteShell>
   );
