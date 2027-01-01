@@ -10,9 +10,9 @@ const notoSansTC = Noto_Sans_TC({
 });
 
 export const metadata: Metadata = {
-  title: "安宜里｜高雄市三民區",
+  title: "周黃線上服務處｜高雄市三民區安宜里",
   description:
-    "高雄市三民區安宜里生活服務網站：最新公告、政績進度、生活地圖與常見補助查詢。",
+    "高雄市三民區安宜里・周黃線上服務處：從里幹事開始、持續為民服務。提供最新公告、里內改善、生活地圖、補助查詢與線上農民曆。",
 };
 
 export default function RootLayout({

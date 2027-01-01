@@ -93,16 +93,13 @@ export default function SiteShell({
 
         {/* Main nav bar */}
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#1E5245]/20 bg-[#1E5245]/10 text-sm font-bold text-[#1E5245]">
-              安宜
-            </div>
+          <Link href="/" className="flex items-center">
             <div className="leading-tight">
               <p className="text-sm font-bold tracking-tight text-stone-900 sm:text-base">
-                安宜里服務網
+                周黃線上服務處
               </p>
               <p className="text-[11px] text-stone-500">
-                高雄市三民區・在地為民服務
+                從里幹事開始・持續為民服務
               </p>
             </div>
           </Link>
