@@ -17,7 +17,7 @@ export const VILLAGE_INFO = {
   districtOfficeName: "高雄市三民區公所",
   districtOfficeAddress: "高雄市三民區哈爾濱街215號4、5樓",
   districtOfficePhone: "07-3228160",
-  serviceHours: "每日 08:00 – 22:00（緊急事件可撥打手機）",
+  serviceHours: "每日 08:00 – 22:00",
   boundaries: "東至哈爾濱街、西至中華二路、南至察哈爾二街、北至愛河支流",
   mapCenter: {
     lat: 22.6486,

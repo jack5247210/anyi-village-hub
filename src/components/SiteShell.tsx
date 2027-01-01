@@ -161,7 +161,7 @@ export default function SiteShell({
             </a>
             <a
               href={`tel:${VILLAGE_INFO.chiefMobile.replace(/[^0-9]/g, "")}`}
-              className="font-medium text-[var(--color-emergency)] underline underline-offset-4"
+              className="font-medium text-[var(--color-primary)] underline underline-offset-4"
             >
               里長手機 {VILLAGE_INFO.chiefMobile}
             </a>

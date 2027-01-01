@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Maximize2 } from "lucide-react";
 import type { Announcement } from "@/lib/types";
+import ImageLightbox, { type LightboxImage } from "./ImageLightbox";
 
 function formatDate(iso: string): string {
   try {
@@ -26,6 +27,10 @@ export default function AnnouncementsSection({
   const [openId, setOpenId] = useState<string | null>(
     announcements[0]?.id ?? null
   );
+  const [lightbox, setLightbox] = useState<{
+    images: LightboxImage[];
+    initialIndex: number;
+  } | null>(null);
 
   // Pinned announcements always first
   const sorted = [...announcements].sort(
@@ -93,7 +98,7 @@ export default function AnnouncementsSection({
                     )}
                   </div>
 
-                  <span className="inline-flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-[8px] border border-black/15 bg-white/80 text-[var(--color-text)]">
+                  <span className="inline-flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-[8px] border border-black/15 bg-[var(--color-card)]/90 text-[var(--color-text)]">
                     {isOpen ? (
                       <ChevronUp className="h-5 w-5" />
                     ) : (
@@ -109,14 +114,30 @@ export default function AnnouncementsSection({
                     </p>
 
                     {item.image_url && (
-                      <div className="aspect-[4/3] w-full max-w-[560px] overflow-hidden rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)]">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLightbox({
+                            images: [
+                              { url: item.image_url!, caption: item.title },
+                            ],
+                            initialIndex: 0,
+                          })
+                        }
+                        className="group relative block aspect-[4/3] w-full max-w-[560px] overflow-hidden rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] text-left"
+                        aria-label={`放大檢視「${item.title}」照片`}
+                      >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={item.image_url}
                           alt={item.title}
                           className="h-full w-full object-contain"
                         />
-                      </div>
+                        <span className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--color-text)]/85 px-3 py-1.5 text-[15px] font-bold text-white group-hover:bg-[var(--color-primary)]">
+                          <Maximize2 className="h-4 w-4" />
+                          <span>點圖放大</span>
+                        </span>
+                      </button>
                     )}
                   </div>
                 )}
@@ -124,6 +145,14 @@ export default function AnnouncementsSection({
             );
           })}
         </div>
+      )}
+
+      {lightbox && (
+        <ImageLightbox
+          images={lightbox.images}
+          initialIndex={lightbox.initialIndex}
+          onClose={() => setLightbox(null)}
+        />
       )}
     </div>
   );

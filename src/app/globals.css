@@ -2,18 +2,18 @@
 
 :root {
   --color-primary: #1F4E79;
-  --color-text: #1C2630;
-  --color-text-muted: #45586B;
-  --color-bg: #F5F7F8;
-  --color-card: #FFFFFF;
-  --color-border: #D5DEE5;
-  --color-pinned-bg: #F2B63D;
+  --color-text: #2B251F;
+  --color-text-muted: #5F554A;
+  --color-bg: #EFE9DF;
+  --color-card: #FAF6EF;
+  --color-border: #D8CEBE;
+  --color-pinned-bg: #EFC667;
   --color-emergency: #B3261E;
   --color-done: #1E6B45;
   --color-progress-text: #8A5A00;
-  --color-progress-bg: #FFF1D0;
-  --color-received-text: #45586B;
-  --color-received-bg: #E8EDF2;
+  --color-progress-bg: #F8E8C4;
+  --color-received-text: #4E4A44;
+  --color-received-bg: #E6E0D5;
 }
 
 @theme inline {

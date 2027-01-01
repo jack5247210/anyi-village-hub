@@ -1,9 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Images, MapPin, MoveHorizontal, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Images,
+  MapPin,
+  Maximize2,
+  MoveHorizontal,
+  X,
+} from "lucide-react";
 import type { ProjectItem, ProjectStatus } from "@/lib/types";
 import BeforeAfterSlider from "./BeforeAfterSlider";
+import ImageLightbox, { type LightboxImage } from "./ImageLightbox";
 
 const STATUS_META: Record<
   ProjectStatus,
@@ -48,11 +57,21 @@ export default function ProjectsSection({
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null
   );
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const [lightbox, setLightbox] = useState<{
+    images: LightboxImage[];
+    initialIndex: number;
+  } | null>(null);
+
+  const openProject = (project: ProjectItem) => {
+    setActivePhotoIndex(0);
+    setSelectedProject(project);
+  };
 
   useEffect(() => {
     if (!selectedProject) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedProject(null);
+      if (e.key === "Escape" && !lightbox) setSelectedProject(null);
     };
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKeyDown);
@@ -60,7 +79,7 @@ export default function ProjectsSection({
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [selectedProject]);
+  }, [selectedProject, lightbox]);
 
   const filtered =
     filter === "all"
@@ -137,7 +156,7 @@ export default function ProjectsSection({
               <button
                 key={project.id}
                 type="button"
-                onClick={() => setSelectedProject(project)}
+                onClick={() => openProject(project)}
                 className="flex flex-col overflow-hidden rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] text-left hover:border-[var(--color-primary)]"
               >
                 {/* Fixed 4:3 Photo */}
@@ -311,42 +330,156 @@ export default function ProjectsSection({
                   </p>
 
                   {hasSlider ? (
-                    <BeforeAfterSlider
-                      beforeUrl={selectedProject.before_image_url!}
-                      afterUrl={selectedProject.after_image_url!}
-                      title={selectedProject.title}
-                    />
+                    <div className="space-y-3">
+                      <BeforeAfterSlider
+                        beforeUrl={selectedProject.before_image_url!}
+                        afterUrl={selectedProject.after_image_url!}
+                        title={selectedProject.title}
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLightbox({
+                            images: [
+                              {
+                                url: selectedProject.before_image_url!,
+                                caption: `${selectedProject.title}（改善前）`,
+                              },
+                              {
+                                url: selectedProject.after_image_url!,
+                                caption: `${selectedProject.title}（改善後）`,
+                              },
+                            ],
+                            initialIndex: 0,
+                          })
+                        }
+                        className="inline-flex min-h-[48px] items-center gap-2 rounded-[8px] border border-[var(--color-primary)] bg-[var(--color-card)] px-4 text-[16px] font-bold text-[var(--color-primary)] hover:bg-[var(--color-bg)]"
+                      >
+                        <Maximize2 className="h-4 w-4 shrink-0" />
+                        <span>點開放大看原圖（改善前／改善後）</span>
+                      </button>
+                    </div>
                   ) : photos.length > 0 ? (
-                    <div
-                      className={`grid gap-4 ${
-                        photos.length >= 2 ? "sm:grid-cols-2" : "grid-cols-1"
-                      }`}
-                    >
-                      {photos.map((url, idx) => (
-                        <div
-                          key={url}
-                          className="relative aspect-[4/3] overflow-hidden rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)]"
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={url}
-                            alt={`${selectedProject.title} ${photoLabel} ${idx + 1}`}
-                            className="h-full w-full object-cover"
-                          />
-                          {idx === 0 && (
-                            <span className="absolute left-2 top-2 rounded-[8px] bg-[var(--color-text)]/85 px-2.5 py-1 text-[15px] font-medium text-white">
+                    (() => {
+                      const safeIndex = Math.min(
+                        activePhotoIndex,
+                        photos.length - 1
+                      );
+                      const currentUrl = photos[safeIndex];
+                      const lightboxImages: LightboxImage[] = photos.map(
+                        (url, i) => ({
+                          url,
+                          caption: `${selectedProject.title}（${photoLabel} ${i + 1}）`,
+                        })
+                      );
+
+                      return (
+                        <div className="space-y-3">
+                          {/* Main Photo Frame with Left/Right Arrows & Click-to-Zoom */}
+                          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)]">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setLightbox({
+                                  images: lightboxImages,
+                                  initialIndex: safeIndex,
+                                })
+                              }
+                              className="group block h-full w-full cursor-zoom-in"
+                              aria-label={`放大檢視第 ${safeIndex + 1} 張照片`}
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={currentUrl}
+                                alt={`${selectedProject.title} ${photoLabel} ${safeIndex + 1}`}
+                                className="h-full w-full object-cover"
+                              />
+                              <span className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--color-text)]/85 px-3 py-1.5 text-[15px] font-bold text-white group-hover:bg-[var(--color-primary)]">
+                                <Maximize2 className="h-4 w-4" />
+                                <span>點圖放大</span>
+                              </span>
+                            </button>
+
+                            <span className="pointer-events-none absolute left-2 top-2 rounded-[8px] bg-[var(--color-text)]/85 px-2.5 py-1 text-[15px] font-medium text-white">
                               {photoLabel}
+                              {photos.length > 1
+                                ? ` ${safeIndex + 1} / ${photos.length}`
+                                : ""}
                             </span>
+
+                            {photos.length > 1 && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setActivePhotoIndex(
+                                      (safeIndex - 1 + photos.length) %
+                                        photos.length
+                                    )
+                                  }
+                                  aria-label="上一張照片"
+                                  className="absolute left-2 top-1/2 inline-flex min-h-[48px] min-w-[48px] -translate-y-1/2 items-center justify-center rounded-[8px] bg-[var(--color-text)]/80 text-white hover:bg-[var(--color-primary)]"
+                                >
+                                  <ChevronLeft className="h-6 w-6" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setActivePhotoIndex(
+                                      (safeIndex + 1) % photos.length
+                                    )
+                                  }
+                                  aria-label="下一張照片"
+                                  className="absolute right-2 top-1/2 inline-flex min-h-[48px] min-w-[48px] -translate-y-1/2 items-center justify-center rounded-[8px] bg-[var(--color-text)]/80 text-white hover:bg-[var(--color-primary)]"
+                                >
+                                  <ChevronRight className="h-6 w-6" />
+                                </button>
+                              </>
+                            )}
+                          </div>
+
+                          {/* Thumbnail Strip when Multiple Photos */}
+                          {photos.length > 1 && (
+                            <div className="flex flex-wrap gap-2">
+                              {photos.map((url, idx) => (
+                                <button
+                                  key={url}
+                                  type="button"
+                                  onClick={() => setActivePhotoIndex(idx)}
+                                  aria-label={`切換到第 ${idx + 1} 張照片`}
+                                  className={`h-16 w-20 overflow-hidden rounded-[8px] border-2 ${
+                                    idx === safeIndex
+                                      ? "border-[var(--color-primary)]"
+                                      : "border-[var(--color-border)] opacity-75 hover:opacity-100"
+                                  }`}
+                                >
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={url}
+                                    alt={`${selectedProject.title} 縮圖 ${idx + 1}`}
+                                    className="h-full w-full object-cover"
+                                  />
+                                </button>
+                              ))}
+                            </div>
                           )}
                         </div>
-                      ))}
-                    </div>
+                      );
+                    })()
                   ) : null}
                 </>
               );
             })()}
           </div>
         </div>
+      )}
+
+      {lightbox && (
+        <ImageLightbox
+          images={lightbox.images}
+          initialIndex={lightbox.initialIndex}
+          onClose={() => setLightbox(null)}
+        />
       )}
     </div>
   );

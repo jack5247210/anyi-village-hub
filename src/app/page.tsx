@@ -142,10 +142,10 @@ export default async function HomePage() {
 
             <a
               href={`tel:${VILLAGE_INFO.chiefMobile.replace(/[^0-9]/g, "")}`}
-              className="flex min-h-[56px] items-center justify-center gap-2 rounded-[8px] bg-[var(--color-emergency)] px-4 py-3 text-[18px] font-bold text-white hover:opacity-90"
+              className="flex min-h-[56px] items-center justify-center gap-2 rounded-[8px] bg-[var(--color-done)] px-4 py-3 text-[18px] font-bold text-white hover:opacity-90"
             >
               <Smartphone className="h-5 w-5 shrink-0" />
-              <span>里長手機 {VILLAGE_INFO.chiefMobile}（緊急）</span>
+              <span>里長手機 {VILLAGE_INFO.chiefMobile}</span>
             </a>
           </div>
 

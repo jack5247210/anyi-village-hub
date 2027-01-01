@@ -58,7 +58,7 @@ export default function InfoSection() {
 
         <a
           href={`tel:${VILLAGE_INFO.chiefMobile.replace(/[^0-9]/g, "")}`}
-          className="flex min-h-[60px] items-center justify-between rounded-[8px] bg-[var(--color-emergency)] px-5 py-3 text-white hover:opacity-90"
+          className="flex min-h-[60px] items-center justify-between rounded-[8px] bg-[var(--color-done)] px-5 py-3 text-white hover:opacity-90"
         >
           <span className="text-[20px] font-bold">
             里長手機 {VILLAGE_INFO.chiefMobile}
