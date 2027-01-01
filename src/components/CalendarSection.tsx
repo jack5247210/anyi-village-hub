@@ -9,84 +9,9 @@ import {
   type CalendarEvent,
   type CommunityCourse,
 } from "@/data/calendarEvents";
+import { getLunarDate } from "@/lib/lunar";
 
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"] as const;
-
-const LUNAR_DAYS = [
-  "",
-  "初一",
-  "初二",
-  "初三",
-  "初四",
-  "初五",
-  "初六",
-  "初七",
-  "初八",
-  "初九",
-  "初十",
-  "十一",
-  "十二",
-  "十三",
-  "十四",
-  "十五",
-  "十六",
-  "十七",
-  "十八",
-  "十九",
-  "二十",
-  "廿一",
-  "廿二",
-  "廿三",
-  "廿四",
-  "廿五",
-  "廿六",
-  "廿七",
-  "廿八",
-  "廿九",
-  "三十",
-];
-
-const lunarFormatter = new Intl.DateTimeFormat("zh-TW-u-ca-chinese", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-});
-
-interface LunarInfo {
-  yearName: string;
-  monthName: string;
-  dayNum: number;
-  dayLabel: string;
-  shortCellLabel: string;
-  routineWorship: string | null;
-}
-
-function getLunarInfo(year: number, monthIndex: number, day: number): LunarInfo {
-  const date = new Date(year, monthIndex, day, 12, 0, 0);
-  const parts = lunarFormatter.formatToParts(date);
-  const yearPart =
-    parts.find((p) => (p.type as string) === "yearName")?.value ?? "";
-  const monthPart = parts.find((p) => p.type === "month")?.value ?? "";
-  const dayRaw = parts.find((p) => p.type === "day")?.value ?? "1";
-  const dayNum = parseInt(dayRaw.replace(/[^0-9]/g, ""), 10) || 1;
-  const dayLabel = LUNAR_DAYS[dayNum] ?? dayRaw;
-
-  let routineWorship: string | null = null;
-  if (dayNum === 1 || dayNum === 15) {
-    routineWorship = `農曆${dayLabel}：適合拜神明、祖先`;
-  } else if (dayNum === 2 || dayNum === 16) {
-    routineWorship = `農曆${dayLabel}：做牙日，適合拜土地公`;
-  }
-
-  return {
-    yearName: yearPart ? `${yearPart}年` : "",
-    monthName: monthPart,
-    dayNum,
-    dayLabel,
-    shortCellLabel: dayNum === 1 ? monthPart : dayLabel,
-    routineWorship,
-  };
-}
 
 function toDateKey(year: number, monthIndex: number, day: number): string {
   const m = String(monthIndex + 1).padStart(2, "0");
@@ -149,7 +74,7 @@ export default function CalendarSection() {
   const [selY, selM, selD] = selectedKey.split("-").map(Number);
   const selDateObj = new Date(selY, selM - 1, selD, 12, 0, 0);
   const selWeekday = selDateObj.getDay();
-  const selLunar = getLunarInfo(selY, selM - 1, selD);
+  const selLunar = getLunarDate(selY, selM - 1, selD);
   const selEvents = eventsByDate.get(selectedKey) ?? [];
   const selIsDayOff = selEvents.some((e) => e.isDayOff);
   const selCourses = getCoursesForDate(selectedKey, selWeekday, selIsDayOff);
@@ -193,7 +118,9 @@ export default function CalendarSection() {
         </p>
       </header>
 
-      {/* Monthly Calendar Grid (Mobile cells show ONLY date + dots; details right below!) */}
+      {/* Calendar + Selected Date Almanac Card (Side-by-side on desktop, stacked on mobile) */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      {/* Monthly Calendar Grid (Mobile cells show ONLY date + dots; Desktop shows date + lunar!) */}
       <section className="space-y-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
@@ -287,7 +214,7 @@ export default function CalendarSection() {
             const dayOfWeek = index % 7;
             const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
-            const lunar = getLunarInfo(viewYear, viewMonth, day);
+            const lunar = getLunarDate(viewYear, viewMonth, day);
             const dayEvents = eventsByDate.get(dateKey) ?? [];
             const hasHoliday = dayEvents.some((e) => e.isDayOff);
             const hasWorship =
@@ -313,7 +240,7 @@ export default function CalendarSection() {
                     : ""
                 }`}
               >
-                <div className="flex w-full items-center justify-center sm:justify-between">
+                <div className="flex w-full flex-col items-center gap-0.5 sm:items-start">
                   <span
                     className={`text-[16px] font-bold leading-none tabular-nums ${
                       isToday
@@ -327,7 +254,13 @@ export default function CalendarSection() {
                   >
                     {day}
                   </span>
-                  <span className="hidden text-[15px] text-[var(--color-text-muted)] sm:inline">
+                  <span
+                    className={`hidden text-[15px] leading-tight sm:inline ${
+                      lunar.lunarDay === 1
+                        ? "font-bold text-[var(--color-progress-text)]"
+                        : "text-[var(--color-text-muted)]"
+                    }`}
+                  >
                     {lunar.shortCellLabel}
                   </span>
                 </div>
@@ -371,20 +304,18 @@ export default function CalendarSection() {
         </div>
       </section>
 
-      {/* Selected Date Detail Card (Below Calendar) */}
-      <section className="space-y-4 rounded-[8px] border-2 border-[var(--color-primary)] bg-[var(--color-card)] p-4 sm:p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border)] pb-4">
-          <div>
-            <p className="text-[15px] font-bold text-[var(--color-primary)]">
-              {selectedKey === today.key ? "今天" : "已選擇日期"} ・ 民國{" "}
-              {rocYear} 年
-            </p>
-            <h2 className="mt-1 text-[22px] font-bold text-[var(--color-text)]">
-              {selY} 年 {selM} 月 {selD} 日（星期{WEEKDAYS[selWeekday]}）
-            </h2>
-          </div>
-          <p className="text-[18px] font-bold text-[var(--color-progress-text)]">
-            農曆 {selLunar.yearName} {selLunar.monthName}
+      {/* Selected Date Detail Card (Right side on desktop, right below calendar on mobile) */}
+      <section className="space-y-4 rounded-[8px] border-2 border-[var(--color-primary)] bg-[var(--color-card)] p-4 sm:p-6 lg:sticky lg:top-24">
+        <div className="space-y-2 border-b border-[var(--color-border)] pb-4">
+          <p className="text-[15px] font-bold text-[var(--color-primary)]">
+            {selectedKey === today.key ? "今天" : "已選擇日期"} ・ 民國{" "}
+            {rocYear} 年
+          </p>
+          <h2 className="text-[22px] font-bold leading-snug text-[var(--color-text)]">
+            {selY} 年 {selM} 月 {selD} 日（星期{WEEKDAYS[selWeekday]}）
+          </h2>
+          <p className="inline-block rounded-[8px] bg-[var(--color-progress-bg)] px-3 py-1.5 text-[18px] font-bold text-[var(--color-progress-text)]">
+            農曆 {selLunar.yearName}（{selLunar.zodiac}）{selLunar.monthName}
             {selLunar.dayLabel}
           </p>
         </div>
@@ -449,6 +380,7 @@ export default function CalendarSection() {
             )}
         </div>
       </section>
+      </div>
 
       {/* Clean Card Grid for Ping-An Community Hub Courses (116 年 01-03 月) */}
       <section className="space-y-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-4 sm:p-6">
