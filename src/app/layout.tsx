@@ -22,7 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-Hant" className={`${notoSansTC.variable} scroll-smooth`}>
-      <body className="min-h-screen bg-[#F8F7F4] font-sans text-[#1C1917] antialiased">
+      <body className="min-h-screen bg-[var(--color-bg)] font-sans text-[18px] leading-[1.7] text-[var(--color-text)] antialiased">
         {children}
       </body>
     </html>

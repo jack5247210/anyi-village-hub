@@ -30,7 +30,7 @@ export default function BeforeAfterSlider({
     <div className="space-y-2">
       <div
         ref={containerRef}
-        className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-stone-200 bg-stone-900 select-none touch-none cursor-ew-resize"
+        className="relative aspect-[4/3] w-full overflow-hidden rounded-[8px] border border-[var(--color-border)] bg-[var(--color-text)] select-none touch-none cursor-ew-resize"
         onPointerDown={(e) => {
           draggingRef.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -79,24 +79,24 @@ export default function BeforeAfterSlider({
           />
         </div>
 
-        <span className="pointer-events-none absolute left-3 top-3 rounded-md bg-stone-900/75 px-2.5 py-1 text-[11px] font-medium text-stone-100 backdrop-blur-sm">
+        <span className="pointer-events-none absolute left-2 top-2 rounded-[8px] bg-[var(--color-text)]/85 px-2.5 py-1 text-[15px] font-bold text-white">
           改善前
         </span>
-        <span className="pointer-events-none absolute right-3 top-3 rounded-md bg-[#1E5245]/85 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
+        <span className="pointer-events-none absolute right-2 top-2 rounded-[8px] bg-[var(--color-done)] px-2.5 py-1 text-[15px] font-bold text-white">
           改善後
         </span>
 
         <div
-          className="pointer-events-none absolute bottom-0 top-0 w-[1.5px] bg-white/90 shadow"
+          className="pointer-events-none absolute bottom-0 top-0 w-[2px] bg-white"
           style={{ left: `${position}%` }}
         >
-          <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md">
-            <MoveHorizontal className="h-4 w-4" />
+          <div className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[var(--color-primary)] bg-white text-[var(--color-primary)]">
+            <MoveHorizontal className="h-5 w-5" />
           </div>
         </div>
       </div>
-      <p className="text-right text-[11px] text-stone-400">
-        左右拖曳對比完工前後
+      <p className="text-[15px] text-[var(--color-text-muted)]">
+        左右拖曳中間按鈕，可對比完工前後變化。
       </p>
     </div>
   );

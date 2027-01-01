@@ -1,11 +1,36 @@
 @import "tailwindcss";
 
+:root {
+  --color-primary: #1F4E79;
+  --color-text: #1C2630;
+  --color-text-muted: #45586B;
+  --color-bg: #F5F7F8;
+  --color-card: #FFFFFF;
+  --color-border: #D5DEE5;
+  --color-pinned-bg: #F2B63D;
+  --color-emergency: #B3261E;
+  --color-done: #1E6B45;
+  --color-progress-text: #8A5A00;
+  --color-progress-bg: #FFF1D0;
+  --color-received-text: #45586B;
+  --color-received-bg: #E8EDF2;
+}
+
 @theme inline {
   --font-sans: var(--font-noto-sans-tc), "PingFang TC", "Microsoft JhengHei",
     system-ui, sans-serif;
 }
 
-/* Ensure Leaflet map tiles and controls stay clean inside rounded container */
+html,
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-size: 18px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* Leaflet map container styling */
 .leaflet-container {
   font-family: inherit;
   z-index: 0;

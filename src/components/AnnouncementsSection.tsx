@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import type { Announcement } from "@/lib/types";
 
 function formatDate(iso: string): string {
@@ -15,59 +19,112 @@ function formatDate(iso: string): string {
 
 export default function AnnouncementsSection({
   announcements,
-  isLive,
 }: {
   announcements: Announcement[];
-  isLive: boolean;
+  isLive?: boolean;
 }) {
+  const [openId, setOpenId] = useState<string | null>(
+    announcements[0]?.id ?? null
+  );
+
+  // Pinned announcements always first
+  const sorted = [...announcements].sort(
+    (a, b) => Number(b.is_pinned) - Number(a.is_pinned)
+  );
+
   return (
-    <div className="space-y-8">
-      <header className="flex flex-col gap-2 border-b border-stone-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs tracking-wider text-stone-400">ANNOUNCEMENTS</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-stone-900">
-            最新公告
-          </h1>
-        </div>
-        <p className="text-xs text-stone-400">
-          {isLive ? "與里長 LINE 即時同步" : "目前顯示預設資料"}
+    <div className="space-y-6 text-left">
+      <header className="border-b border-[var(--color-border)] pb-4">
+        <h1 className="text-[28px] font-bold leading-snug text-[var(--color-text)]">
+          最新公告
+        </h1>
+        <p className="mt-2 text-[16px] text-[var(--color-text-muted)]">
+          點選任一公告即可展開查看完整內容與照片。
         </p>
       </header>
 
-      <div className="divide-y divide-stone-200 border-b border-stone-200">
-        {announcements.map((item) => (
-          <article key={item.id} className="py-7 first:pt-2">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-400">
-              <time>{formatDate(item.published_at)}</time>
-              <span>·</span>
-              <span className="text-stone-600">{item.category}</span>
-              {item.is_pinned && (
-                <>
-                  <span>·</span>
-                  <span className="font-semibold text-[#1E5245]">置頂</span>
-                </>
-              )}
-            </div>
+      {sorted.length === 0 ? (
+        <p className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-6 text-[18px] text-[var(--color-text-muted)]">
+          目前沒有公告資料。
+        </p>
+      ) : (
+        <div className="space-y-4">
+          {sorted.map((item) => {
+            const isOpen = openId === item.id;
+            return (
+              <article
+                key={item.id}
+                className={`overflow-hidden rounded-[8px] border ${
+                  item.is_pinned
+                    ? "border-[#D49B27] bg-[var(--color-pinned-bg)]"
+                    : "border-[var(--color-border)] bg-[var(--color-card)]"
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenId(isOpen ? null : item.id)}
+                  aria-expanded={isOpen}
+                  className="flex w-full items-start justify-between gap-4 p-4 text-left sm:p-6"
+                >
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2 text-[15px]">
+                      {item.is_pinned && (
+                        <span className="rounded-[8px] bg-[var(--color-text)] px-2 py-0.5 font-bold text-white">
+                          置頂
+                        </span>
+                      )}
+                      <time className="font-medium text-[var(--color-text)]">
+                        {formatDate(item.published_at)}
+                      </time>
+                      <span className="text-[var(--color-text-muted)]">·</span>
+                      <span className="font-medium text-[var(--color-text)]">
+                        {item.category}
+                      </span>
+                    </div>
 
-            <h2 className="mt-2.5 text-lg font-bold text-stone-900">
-              {item.title}
-            </h2>
+                    <h2 className="text-[20px] font-bold leading-snug text-[var(--color-text)]">
+                      {item.title}
+                    </h2>
 
-            <p className="mt-2.5 max-w-2xl whitespace-pre-line text-sm leading-7 text-stone-600">
-              {item.content}
-            </p>
+                    {!isOpen && (
+                      <p className="line-clamp-2 text-[18px] leading-[1.7] text-[var(--color-text)] opacity-85">
+                        {item.content}
+                      </p>
+                    )}
+                  </div>
 
-            {item.image_url && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={item.image_url}
-                alt={item.title}
-                className="mt-4 max-h-[440px] w-auto max-w-full rounded-xl border border-stone-200 bg-stone-100 object-contain"
-              />
-            )}
-          </article>
-        ))}
-      </div>
+                  <span className="inline-flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-[8px] border border-black/15 bg-white/80 text-[var(--color-text)]">
+                    {isOpen ? (
+                      <ChevronUp className="h-5 w-5" />
+                    ) : (
+                      <ChevronDown className="h-5 w-5" />
+                    )}
+                  </span>
+                </button>
+
+                {isOpen && (
+                  <div className="space-y-4 border-t border-black/10 bg-[var(--color-card)] p-4 sm:p-6">
+                    <p className="whitespace-pre-line text-[18px] leading-[1.7] text-[var(--color-text)]">
+                      {item.content}
+                    </p>
+
+                    {item.image_url && (
+                      <div className="aspect-[4/3] w-full max-w-[560px] overflow-hidden rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.image_url}
+                          alt={item.title}
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

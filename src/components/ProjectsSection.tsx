@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Images, MapPin, MoveHorizontal, X } from "lucide-react";
+import { Images, MapPin, MoveHorizontal, X } from "lucide-react";
 import type { ProjectItem, ProjectStatus } from "@/lib/types";
 import BeforeAfterSlider from "./BeforeAfterSlider";
 
@@ -11,17 +11,19 @@ const STATUS_META: Record<
 > = {
   received: {
     label: "已收到",
-    badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
+    badgeClass:
+      "bg-[var(--color-received-bg)] text-[var(--color-received-text)] border-[#C9D4DF]",
     stepIndex: 0,
   },
   in_progress: {
     label: "處理中",
-    badgeClass: "bg-sky-50 text-sky-800 border-sky-200",
+    badgeClass:
+      "bg-[var(--color-progress-bg)] text-[var(--color-progress-text)] border-[#E9D196]",
     stepIndex: 1,
   },
   completed: {
     label: "已完成",
-    badgeClass: "bg-emerald-50 text-[#1E5245] border-emerald-200",
+    badgeClass: "bg-[#E6F4EC] text-[var(--color-done)] border-[#B7DFC8]",
     stepIndex: 2,
   },
 };
@@ -47,7 +49,6 @@ export default function ProjectsSection({
     null
   );
 
-  // Close modal with Escape key & lock body scroll while open
   useEffect(() => {
     if (!selectedProject) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -74,26 +75,25 @@ export default function ProjectsSection({
   };
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-4 border-b border-stone-200 pb-6">
+    <div className="space-y-6 text-left">
+      <header className="space-y-4 border-b border-[var(--color-border)] pb-6">
         <div>
-          <p className="text-xs tracking-wider text-stone-400">IMPROVEMENTS</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-stone-900">
+          <h1 className="text-[28px] font-bold leading-snug text-[var(--color-text)]">
             里內改善
           </h1>
-          <p className="mt-1.5 text-sm text-stone-500">
-            點選任一案件卡片，即可查看詳細進度、現場照片或完工前後對比。
+          <p className="mt-2 text-[16px] text-[var(--color-text-muted)]">
+            點選任一案件卡片，即可查看詳細進度與現場照片。
           </p>
         </div>
 
-        {/* Quiet underline filter tabs */}
-        <div className="flex flex-wrap gap-5 pt-1 text-sm">
+        {/* Status Filter Buttons (>= 48px height) */}
+        <div className="flex flex-wrap gap-2">
           {(
             [
-              { key: "all", label: `全部 ${counts.all}` },
-              { key: "completed", label: `已完成 ${counts.completed}` },
-              { key: "in_progress", label: `處理中 ${counts.in_progress}` },
-              { key: "received", label: `已收到 ${counts.received}` },
+              { key: "all", label: `全部（${counts.all}）` },
+              { key: "completed", label: `已完成（${counts.completed}）` },
+              { key: "in_progress", label: `處理中（${counts.in_progress}）` },
+              { key: "received", label: `已收到（${counts.received}）` },
             ] as const
           ).map((tab) => {
             const active = filter === tab.key;
@@ -102,10 +102,10 @@ export default function ProjectsSection({
                 key={tab.key}
                 type="button"
                 onClick={() => setFilter(tab.key)}
-                className={`border-b-2 pb-1.5 transition ${
+                className={`min-h-[48px] rounded-[8px] border px-4 text-[16px] font-bold ${
                   active
-                    ? "border-[#1E5245] font-semibold text-stone-900"
-                    : "border-transparent text-stone-400 hover:text-stone-700"
+                    ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
+                    : "border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-text)] hover:border-[var(--color-primary)]"
                 }`}
               >
                 {tab.label}
@@ -116,12 +116,11 @@ export default function ProjectsSection({
       </header>
 
       {filtered.length === 0 ? (
-        <p className="py-12 text-center text-sm text-stone-400">
+        <p className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-6 text-[18px] text-[var(--color-text-muted)]">
           目前沒有此狀態的案件。
         </p>
       ) : (
-        /* 3-column compact card grid */
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((project) => {
             const meta = STATUS_META[project.status];
             const hasSlider =
@@ -139,86 +138,62 @@ export default function ProjectsSection({
                 key={project.id}
                 type="button"
                 onClick={() => setSelectedProject(project)}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white text-left transition hover:border-[#1E5245]/50 hover:shadow-md"
+                className="flex flex-col overflow-hidden rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] text-left hover:border-[var(--color-primary)]"
               >
-                {/* Cover thumbnail */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100">
+                {/* Fixed 4:3 Photo */}
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--color-bg)]">
                   {coverUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={coverUrl}
                       alt={project.title}
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                      className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-xs text-stone-400">
+                    <div className="flex h-full w-full items-center justify-center text-[15px] text-[var(--color-text-muted)]">
                       尚無現場照片
                     </div>
                   )}
 
-                  {/* Status pill */}
-                  <span
-                    className={`absolute left-2.5 top-2.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold backdrop-blur-sm ${meta.badgeClass}`}
-                  >
-                    {meta.label}
-                  </span>
-
-                  {/* Photo/Slider badge */}
                   {hasSlider ? (
-                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-stone-900/75 px-2.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm">
-                      <MoveHorizontal className="h-3 w-3" />
+                    <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[8px] bg-[var(--color-text)]/85 px-2 py-1 text-[15px] font-medium text-white">
+                      <MoveHorizontal className="h-4 w-4" />
                       前後對比
                     </span>
                   ) : photos.length > 1 ? (
-                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-stone-900/75 px-2.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm">
-                      <Images className="h-3 w-3" />
-                      {photos.length} 張照片
+                    <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[8px] bg-[var(--color-text)]/85 px-2 py-1 text-[15px] font-medium text-white">
+                      <Images className="h-4 w-4" />
+                      {photos.length} 張
                     </span>
                   ) : null}
                 </div>
 
-                {/* Compact card body */}
-                <div className="flex flex-1 flex-col justify-between gap-3 p-4">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-stone-400">
-                      <span>{project.category}</span>
-                      <span className="tabular-nums">
-                        {project.completed_date
-                          ? `完工 ${project.completed_date}`
-                          : project.reported_date}
+                {/* Unified Card Body: Status -> Title -> Location -> Date */}
+                <div className="flex flex-1 flex-col justify-between gap-4 p-4">
+                  <div className="space-y-2">
+                    <div>
+                      <span
+                        className={`inline-block rounded-[8px] border px-2.5 py-0.5 text-[15px] font-bold ${meta.badgeClass}`}
+                      >
+                        {meta.label}
                       </span>
                     </div>
-                    <h2 className="line-clamp-2 text-sm font-bold leading-snug text-stone-900 group-hover:text-[#1E5245]">
+
+                    <h2 className="text-[20px] font-bold leading-snug text-[var(--color-text)]">
                       {project.title}
                     </h2>
-                    <p className="flex items-center gap-1 truncate text-xs text-stone-500">
-                      <MapPin className="h-3 w-3 shrink-0 text-stone-400" />
-                      <span className="truncate">{project.location}</span>
+
+                    <p className="flex items-start gap-1.5 text-[15px] leading-snug text-[var(--color-text-muted)]">
+                      <MapPin className="mt-1 h-4 w-4 shrink-0" />
+                      <span>{project.location}</span>
                     </p>
                   </div>
 
-                  {/* Mini 3-step progress bar + cue */}
-                  <div className="space-y-2 border-t border-stone-100 pt-3">
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {STEPS.map((label, idx) => (
-                        <div
-                          key={label}
-                          className={`h-1 rounded-full ${
-                            idx <= meta.stepIndex
-                              ? "bg-[#1E5245]"
-                              : "bg-stone-200"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-stone-400">{meta.label}</span>
-                      <span className="inline-flex items-center gap-0.5 font-medium text-[#1E5245]">
-                        查看詳情
-                        <ArrowUpRight className="h-3 w-3" />
-                      </span>
-                    </div>
-                  </div>
+                  <p className="border-t border-[var(--color-border)] pt-2 text-[15px] text-[var(--color-text-muted)]">
+                    {project.completed_date
+                      ? `完工日期：${project.completed_date}`
+                      : `立案日期：${project.reported_date}`}
+                  </p>
                 </div>
               </button>
             );
@@ -226,7 +201,7 @@ export default function ProjectsSection({
         </div>
       )}
 
-      {/* Detail Modal when a card is clicked */}
+      {/* Detail Modal */}
       {selectedProject && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -238,10 +213,10 @@ export default function ProjectsSection({
             type="button"
             aria-label="關閉視窗"
             onClick={() => setSelectedProject(null)}
-            className="absolute inset-0 bg-stone-900/50 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-black/50"
           />
 
-          <div className="relative z-10 max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-stone-200 bg-white p-5 shadow-2xl sm:p-7 space-y-5">
+          <div className="relative z-10 max-h-[88vh] w-full max-w-[720px] overflow-y-auto rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-4 sm:p-6 space-y-6">
             {(() => {
               const meta = STATUS_META[selectedProject.status];
               const hasSlider =
@@ -262,41 +237,42 @@ export default function ProjectsSection({
 
               return (
                 <>
-                  {/* Modal Header */}
-                  <div className="flex items-start justify-between gap-4 border-b border-stone-100 pb-4">
-                    <div className="space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <div className="flex items-start justify-between gap-4 border-b border-[var(--color-border)] pb-4">
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`rounded-full border px-2.5 py-0.5 font-bold ${meta.badgeClass}`}
+                          className={`inline-block rounded-[8px] border px-2.5 py-0.5 text-[15px] font-bold ${meta.badgeClass}`}
                         >
                           {meta.label}
                         </span>
-                        <span className="text-stone-500">
-                          {selectedProject.category}
-                        </span>
-                        <span className="text-stone-300">·</span>
-                        <span className="text-stone-400">
-                          {selectedProject.completed_date
-                            ? `完工 ${selectedProject.completed_date}`
-                            : `立案 ${selectedProject.reported_date}`}
+                        <span className="text-[15px] text-[var(--color-text-muted)]">
+                          分類：{selectedProject.category}
                         </span>
                       </div>
+
                       <h2
                         id="project-modal-title"
-                        className="text-lg font-bold text-stone-900 sm:text-xl"
+                        className="text-[22px] font-bold leading-snug text-[var(--color-text)]"
                       >
                         {selectedProject.title}
                       </h2>
-                      <p className="flex items-center gap-1.5 text-xs text-stone-500">
-                        <MapPin className="h-3.5 w-3.5 shrink-0 text-stone-400" />
-                        {selectedProject.location}
+
+                      <p className="flex items-start gap-1.5 text-[16px] text-[var(--color-text-muted)]">
+                        <MapPin className="mt-1 h-4 w-4 shrink-0" />
+                        <span>{selectedProject.location}</span>
+                      </p>
+
+                      <p className="text-[15px] text-[var(--color-text-muted)]">
+                        {selectedProject.completed_date
+                          ? `完工日期：${selectedProject.completed_date}`
+                          : `立案日期：${selectedProject.reported_date}`}
                       </p>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => setSelectedProject(null)}
-                      className="rounded-full p-2 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
+                      className="inline-flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-[8px] border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-bg)]"
                       aria-label="關閉詳情"
                     >
                       <X className="h-5 w-5" />
@@ -308,17 +284,19 @@ export default function ProjectsSection({
                     {STEPS.map((label, idx) => {
                       const active = idx <= meta.stepIndex;
                       return (
-                        <div key={label} className="space-y-1.5">
+                        <div key={label} className="space-y-1">
                           <div
-                            className={`h-1.5 rounded-full ${
-                              active ? "bg-[#1E5245]" : "bg-stone-200"
+                            className={`h-2 rounded-[8px] ${
+                              active
+                                ? "bg-[var(--color-primary)]"
+                                : "bg-[var(--color-received-bg)]"
                             }`}
                           />
                           <p
-                            className={`text-xs ${
+                            className={`text-[15px] ${
                               active
-                                ? "font-semibold text-stone-800"
-                                : "text-stone-400"
+                                ? "font-bold text-[var(--color-text)]"
+                                : "text-[var(--color-text-muted)]"
                             }`}
                           >
                             {label}
@@ -328,12 +306,10 @@ export default function ProjectsSection({
                     })}
                   </div>
 
-                  {/* Full Summary */}
-                  <p className="text-sm leading-7 text-stone-600">
+                  <p className="whitespace-pre-line text-[18px] leading-[1.7] text-[var(--color-text)]">
                     {selectedProject.summary}
                   </p>
 
-                  {/* Photos or Before/After Slider */}
                   {hasSlider ? (
                     <BeforeAfterSlider
                       beforeUrl={selectedProject.before_image_url!}
@@ -342,23 +318,23 @@ export default function ProjectsSection({
                     />
                   ) : photos.length > 0 ? (
                     <div
-                      className={`grid gap-2.5 ${
+                      className={`grid gap-4 ${
                         photos.length >= 2 ? "sm:grid-cols-2" : "grid-cols-1"
                       }`}
                     >
                       {photos.map((url, idx) => (
                         <div
                           key={url}
-                          className="relative overflow-hidden rounded-xl border border-stone-200 bg-stone-100"
+                          className="relative aspect-[4/3] overflow-hidden rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)]"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={url}
                             alt={`${selectedProject.title} ${photoLabel} ${idx + 1}`}
-                            className="h-60 w-full object-cover object-center sm:h-64"
+                            className="h-full w-full object-cover"
                           />
                           {idx === 0 && (
-                            <span className="absolute left-3 top-3 rounded-md bg-stone-900/75 px-2.5 py-1 text-[11px] font-medium text-stone-100 backdrop-blur-sm">
+                            <span className="absolute left-2 top-2 rounded-[8px] bg-[var(--color-text)]/85 px-2.5 py-1 text-[15px] font-medium text-white">
                               {photoLabel}
                             </span>
                           )}

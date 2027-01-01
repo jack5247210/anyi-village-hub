@@ -18,7 +18,8 @@ interface InteractiveMapClientProps {
 }
 
 function getCategoryColor(category: MapCategory): string {
-  return MAP_CATEGORIES.find((c) => c.key === category)?.color ?? "#1E5245";
+  if (category === "shelter" || category === "aed") return "#B3261E";
+  return "#1F4E79";
 }
 
 export default function InteractiveMapClient({
@@ -73,7 +74,7 @@ export default function InteractiveMapClient({
           (s) => [s.lat, s.lng] as [number, number]
         );
         L.polyline(latlngs, {
-          color: "#d97706",
+          color: "#1F4E79",
           weight: 3.5,
           opacity: 0.85,
           dashArray: "7, 7",
@@ -140,7 +141,7 @@ export default function InteractiveMapClient({
   return (
     <div
       ref={containerRef}
-      className="h-[380px] w-full rounded-2xl border border-stone-200 z-0 sm:h-[440px]"
+      className="h-[360px] w-full rounded-[8px] border border-[var(--color-border)] z-0 sm:h-[420px]"
     />
   );
 }

@@ -1,8 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
-import { Clock, ExternalLink, MapPin, Navigation, Phone } from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  ExternalLink,
+  MapPin,
+  Navigation,
+  Phone,
+  Search,
+} from "lucide-react";
 import {
   GARBAGE_ROUTE_INFO,
   GARBAGE_TRIPS,
@@ -17,89 +26,98 @@ import {
 const InteractiveMapClient = dynamic(() => import("./InteractiveMapClient"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[380px] w-full items-center justify-center rounded-2xl border border-stone-200 bg-stone-100 text-sm text-stone-400 sm:h-[440px]">
+    <div className="flex h-[360px] w-full items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] text-[16px] text-[var(--color-text-muted)] sm:h-[420px]">
       載入地圖中…
     </div>
   ),
 });
 
+const SINGLE_CATEGORIES = MAP_CATEGORIES.filter((c) => c.key !== "all") as {
+  key: MapCategory;
+  label: string;
+  color: string;
+}[];
+
 export default function MapSection() {
-  const [activeCategory, setActiveCategory] = useState<"all" | MapCategory>(
-    "all"
-  );
+  // Default to ONE category only (垃圾車路線), never open all at once
+  const [activeCategory, setActiveCategory] = useState<MapCategory>("garbage");
   const [activeTrip, setActiveTrip] = useState<GarbageTripId>(2);
+  const [openTripId, setOpenTripId] = useState<GarbageTripId | null>(2);
+  const [streetQuery, setStreetQuery] = useState("");
   const [selectedPoint, setSelectedPoint] = useState<MapPoint | null>(
-    MAP_POINTS.find((p) => p.showInAll) ?? MAP_POINTS[0]
+    MAP_POINTS.find(
+      (p) => p.categories.includes("garbage") && p.garbageTrip === 2
+    ) ?? MAP_POINTS[0]
   );
 
-  const visiblePoints =
-    activeCategory === "all"
-      ? MAP_POINTS.filter((p) => p.showInAll)
-      : activeCategory === "garbage"
-      ? MAP_POINTS.filter(
-          (p) => p.categories.includes("garbage") && p.garbageTrip === activeTrip
-        )
-      : MAP_POINTS.filter((p) => p.categories.includes(activeCategory));
+  const normalizedQuery = streetQuery.trim();
 
-  const handleCategoryChange = (cat: "all" | MapCategory) => {
+  const visiblePoints = useMemo(() => {
+    if (activeCategory === "garbage") {
+      const allGarbage = MAP_POINTS.filter((p) =>
+        p.categories.includes("garbage")
+      );
+      if (normalizedQuery) {
+        return allGarbage.filter(
+          (p) =>
+            p.name.includes(normalizedQuery) ||
+            p.address.includes(normalizedQuery)
+        );
+      }
+      return allGarbage.filter((p) => p.garbageTrip === activeTrip);
+    }
+    return MAP_POINTS.filter((p) => p.categories.includes(activeCategory));
+  }, [activeCategory, activeTrip, normalizedQuery]);
+
+  const handleCategoryChange = (cat: MapCategory) => {
     setActiveCategory(cat);
+    setStreetQuery("");
     const nextList =
-      cat === "all"
-        ? MAP_POINTS.filter((p) => p.showInAll)
-        : cat === "garbage"
+      cat === "garbage"
         ? MAP_POINTS.filter(
             (p) =>
               p.categories.includes("garbage") && p.garbageTrip === activeTrip
           )
         : MAP_POINTS.filter((p) => p.categories.includes(cat));
-    if (selectedPoint && !nextList.some((p) => p.id === selectedPoint.id)) {
-      setSelectedPoint(nextList[0] ?? null);
-    }
-  };
-
-  const handleTripChange = (tripId: GarbageTripId) => {
-    setActiveTrip(tripId);
-    const nextList = MAP_POINTS.filter(
-      (p) => p.categories.includes("garbage") && p.garbageTrip === tripId
-    );
     setSelectedPoint(nextList[0] ?? null);
   };
 
-  const currentTripMeta =
-    GARBAGE_TRIPS.find((t) => t.id === activeTrip) ?? GARBAGE_TRIPS[1];
+  const handleToggleTrip = (tripId: GarbageTripId) => {
+    setActiveTrip(tripId);
+    setOpenTripId((prev) => (prev === tripId ? null : tripId));
+    const first = MAP_POINTS.find(
+      (p) => p.categories.includes("garbage") && p.garbageTrip === tripId
+    );
+    if (first) setSelectedPoint(first);
+  };
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-4 border-b border-stone-200 pb-6">
+    <div className="space-y-6 text-left">
+      <header className="space-y-4 border-b border-[var(--color-border)] pb-6">
         <div>
-          <p className="text-xs tracking-wider text-stone-400">MAP</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-stone-900">
-            安宜里生活地圖
+          <h1 className="text-[28px] font-bold leading-snug text-[var(--color-text)]">
+            生活地圖
           </h1>
-          <p className="mt-1.5 text-sm text-stone-500">
-            垃圾車官方清運路線（3 車次共 33 站）、AED 急救設備、緊急避難點、免費飲水機、免費廁所與
-            YouBike。
+          <p className="mt-2 text-[16px] text-[var(--color-text-muted)]">
+            先選擇下方一種分類查看位置，點選站點後可直接開啟 Google Maps 導航。
           </p>
         </div>
 
+        {/* Category Buttons (>= 48px height, single-category mode) */}
         <div className="flex flex-wrap gap-2">
-          {MAP_CATEGORIES.map((cat) => {
+          {SINGLE_CATEGORIES.map((cat) => {
             const active = activeCategory === cat.key;
             return (
               <button
                 key={cat.key}
                 type="button"
                 onClick={() => handleCategoryChange(cat.key)}
-                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs transition ${
+                className={`min-h-[48px] rounded-[8px] border px-4 text-[16px] font-bold ${
                   active
-                    ? "border-[#1E5245] bg-[#1E5245] font-medium text-white"
-                    : "border-stone-200 bg-white text-stone-600 hover:border-stone-400"
+                    ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
+                    : "border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-text)] hover:border-[var(--color-primary)]"
                 }`}
               >
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: active ? "#ffffff" : cat.color }}
-                />
                 {cat.label}
               </button>
             );
@@ -107,136 +125,105 @@ export default function MapSection() {
         </div>
       </header>
 
-      {/* Official Air-Raid & Disaster Shelter Source Banner */}
+      {/* Emergency Shelter Banner */}
       {activeCategory === "shelter" && (
-        <div className="rounded-2xl border border-orange-200/80 bg-orange-50/50 p-5 space-y-3.5 text-sm">
-          <div className="space-y-1">
-            <p className="font-bold text-stone-900">
+        <div className="space-y-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-4 sm:p-6">
+          <div className="space-y-2">
+            <h2 className="text-[20px] font-bold text-[var(--color-text)]">
               安宜里緊急避難資訊（防空避難室 5 處・防災收容處所 2 處）
-            </p>
-            <p className="text-xs leading-relaxed text-stone-600">
+            </h2>
+            <p className="text-[16px] leading-[1.7] text-[var(--color-text-muted)]">
               {SHELTER_SOURCE_INFO.note}
             </p>
           </div>
 
-          {/* Evacuation guidelines from Kaohsiung Prevention Card */}
           <div className="grid gap-2 sm:grid-cols-3">
             {SHELTER_SOURCE_INFO.guides.map((g) => (
               <div
                 key={g.type}
-                className="rounded-xl border border-orange-200/70 bg-white/80 px-3 py-2 text-xs"
+                className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-[15px]"
               >
-                <span className="font-bold text-orange-800">{g.type}：</span>
-                <span className="text-stone-700">{g.rule}</span>
+                <span className="font-bold text-[var(--color-emergency)]">
+                  {g.type}：
+                </span>
+                <span className="text-[var(--color-text)]">{g.rule}</span>
               </div>
             ))}
           </div>
 
-          {/* Emergency centers + official source links */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-orange-200/60 pt-3 text-xs">
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-stone-700">
-              {SHELTER_SOURCE_INFO.emergencyCenters.slice(0, 2).map((c) => (
-                <a
-                  key={c.phone}
-                  href={`tel:${c.phone.replace(/[^0-9]/g, "")}`}
-                  className="font-medium underline-offset-4 hover:text-[#1E5245] hover:underline"
-                >
-                  {c.name}：{c.phone}
-                </a>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <a
-                href={SHELTER_SOURCE_INFO.npaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-[#1E5245] underline-offset-4 hover:underline"
-              >
-                {SHELTER_SOURCE_INFO.npaTitle}
-                <ExternalLink className="h-3 w-3" />
-              </a>
-              <a
-                href={SHELTER_SOURCE_INFO.kcgUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-[#1E5245] underline-offset-4 hover:underline"
-              >
-                {SHELTER_SOURCE_INFO.kcgTitle}
-                <ExternalLink className="h-3 w-3" />
-              </a>
-            </div>
+          <div className="flex flex-wrap gap-4 border-t border-[var(--color-border)] pt-4 text-[15px]">
+            <a
+              href={SHELTER_SOURCE_INFO.npaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[48px] items-center gap-1 font-bold text-[var(--color-primary)] underline underline-offset-4"
+            >
+              <span>來源：{SHELTER_SOURCE_INFO.npaTitle}</span>
+              <ExternalLink className="h-4 w-4 shrink-0" />
+            </a>
+            <a
+              href={SHELTER_SOURCE_INFO.kcgUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[48px] items-center gap-1 font-bold text-[var(--color-primary)] underline underline-offset-4"
+            >
+              <span>來源：{SHELTER_SOURCE_INFO.kcgTitle}</span>
+              <ExternalLink className="h-4 w-4 shrink-0" />
+            </a>
           </div>
         </div>
       )}
 
-      {/* Official Garbage Truck Trip Switcher & Schedule */}
+      {/* Garbage Truck Search + Info */}
       {activeCategory === "garbage" && (
-        <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-5 space-y-4 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-[11px] font-semibold text-amber-800">
-                {GARBAGE_ROUTE_INFO.dataSource}
-              </p>
-              <p className="mt-0.5 font-bold text-stone-900">
-                安宜里每日垃圾車清運路線（共 3 個車次・33 個停靠點）
-              </p>
-            </div>
+        <div className="space-y-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-4 sm:p-6">
+          <div className="space-y-2">
+            <h2 className="text-[20px] font-bold text-[var(--color-text)]">
+              安宜里垃圾車路線（共 3 個車次・33 站）
+            </h2>
+            <p className="text-[16px] text-[var(--color-text)]">
+              一般垃圾與廚餘：{GARBAGE_ROUTE_INFO.generalDays}
+            </p>
+            <p className="text-[16px] text-[var(--color-text-muted)]">
+              {GARBAGE_ROUTE_INFO.recycleDays} ｜ {GARBAGE_ROUTE_INFO.teamName}{" "}
+              <a
+                href={`tel:${GARBAGE_ROUTE_INFO.teamPhone.replace(/[^0-9]/g, "")}`}
+                className="font-bold text-[var(--color-primary)] underline underline-offset-4"
+              >
+                {GARBAGE_ROUTE_INFO.teamPhone}
+              </a>
+            </p>
+          </div>
+
+          {/* Street Name Search Box */}
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--color-text-muted)]" />
+            <input
+              type="search"
+              value={streetQuery}
+              onChange={(e) => setStreetQuery(e.target.value)}
+              placeholder="輸入路名搜尋，例如：興安街、漢口街、綏遠二街、自立一路"
+              aria-label="搜尋垃圾車停靠路名"
+              className="min-h-[48px] w-full rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] pl-11 pr-4 text-[16px] text-[var(--color-text)] outline-none focus:border-[var(--color-primary)] focus:bg-[var(--color-card)]"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[15px] text-[var(--color-text-muted)]">
+            <span>來源：{GARBAGE_ROUTE_INFO.dataSource}</span>
             <a
               href={GARBAGE_ROUTE_INFO.liveTrackerUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#1E5245] underline-offset-4 hover:underline"
+              className="inline-flex min-h-[48px] items-center gap-1 font-bold text-[var(--color-primary)] underline underline-offset-4"
             >
-              高雄市垃圾車即時 GPS 查詢
-              <ExternalLink className="h-3.5 w-3.5" />
+              <span>高雄市垃圾車即時 GPS 查詢</span>
+              <ExternalLink className="h-4 w-4 shrink-0" />
             </a>
-          </div>
-
-          {/* Trip selector buttons */}
-          <div className="grid gap-2 sm:grid-cols-3">
-            {GARBAGE_TRIPS.map((trip) => {
-              const selected = trip.id === activeTrip;
-              return (
-                <button
-                  key={trip.id}
-                  type="button"
-                  onClick={() => handleTripChange(trip.id)}
-                  className={`rounded-xl border px-3.5 py-2.5 text-left transition ${
-                    selected
-                      ? "border-amber-600 bg-white shadow-xs"
-                      : "border-amber-200/70 bg-white/50 hover:bg-white"
-                  }`}
-                >
-                  <p className="text-xs font-bold text-stone-900">
-                    {trip.label}
-                  </p>
-                  <p className="mt-0.5 text-[11px] font-semibold text-amber-700">
-                    {trip.timeRange} ・ {trip.count} 站
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="space-y-1 text-xs text-stone-700">
-            <p>
-              <span className="font-semibold text-stone-900">本車次路線：</span>
-              {currentTripMeta.summary}
-            </p>
-            <div className="flex flex-wrap gap-x-5 gap-y-1 text-stone-600">
-              <span>一般垃圾與廚餘：{GARBAGE_ROUTE_INFO.generalDays}</span>
-              <span>{GARBAGE_ROUTE_INFO.recycleDays}</span>
-              <span>
-                {GARBAGE_ROUTE_INFO.teamName}：{GARBAGE_ROUTE_INFO.teamPhone}
-              </span>
-            </div>
-            <p className="pt-1 text-[11px] text-stone-500">
-              {GARBAGE_ROUTE_INFO.note}
-            </p>
           </div>
         </div>
       )}
 
+      {/* Map + Active Point Info Card */}
       <div className="space-y-4">
         <InteractiveMapClient
           points={visiblePoints}
@@ -246,189 +233,251 @@ export default function MapSection() {
         />
 
         {selectedPoint && (
-          <div className="rounded-2xl border border-stone-200 bg-white p-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="space-y-2">
-                <p className="text-xs text-stone-400">
-                  {selectedPoint.subLabel}
+          <div className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-4 sm:p-6 space-y-4">
+            <div className="space-y-2">
+              <p className="text-[15px] font-bold text-[var(--color-primary)]">
+                {selectedPoint.subLabel}
+              </p>
+              <h2 className="text-[20px] font-bold text-[var(--color-text)]">
+                {selectedPoint.name}
+              </h2>
+              <p className="flex items-start gap-2 text-[16px] text-[var(--color-text)]">
+                <MapPin className="mt-1 h-4 w-4 shrink-0 text-[var(--color-primary)]" />
+                <span>{selectedPoint.address}</span>
+              </p>
+              {selectedPoint.schedule && (
+                <p className="flex items-start gap-2 text-[16px] text-[var(--color-text-muted)]">
+                  <Clock className="mt-1 h-4 w-4 shrink-0 text-[var(--color-primary)]" />
+                  <span>{selectedPoint.schedule}</span>
                 </p>
-                <h2 className="text-lg font-bold text-stone-900">
-                  {selectedPoint.name}
-                </h2>
-                <div className="space-y-1 text-sm text-stone-600">
-                  <p className="flex items-start gap-2">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-stone-400" />
-                    <span>{selectedPoint.address}</span>
-                  </p>
-                  {selectedPoint.schedule && (
-                    <p className="flex items-start gap-2">
-                      <Clock className="mt-0.5 h-4 w-4 shrink-0 text-stone-400" />
-                      <span>{selectedPoint.schedule}</span>
-                    </p>
-                  )}
-                </div>
-                <p className="pt-1 text-sm leading-relaxed text-stone-500">
-                  {selectedPoint.description}
-                </p>
-              </div>
+              )}
+              <p className="text-[16px] leading-[1.7] text-[var(--color-text-muted)]">
+                {selectedPoint.description}
+              </p>
+            </div>
 
-              <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col">
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                  selectedPoint.address
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[8px] bg-[var(--color-primary)] px-4 text-[16px] font-bold text-white hover:opacity-90"
+              >
+                <Navigation className="h-4 w-4 shrink-0" />
+                <span>Google Maps 導航</span>
+              </a>
+              {selectedPoint.phone && (
                 <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-                    selectedPoint.address
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1E5245] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#173f35]"
+                  href={`tel:${selectedPoint.phone.replace(/[^0-9]/g, "")}`}
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[8px] border border-[var(--color-primary)] bg-[var(--color-card)] px-4 text-[16px] font-bold text-[var(--color-primary)] hover:bg-[var(--color-bg)]"
                 >
-                  <Navigation className="h-3.5 w-3.5" />
-                  Google Maps 導航
+                  <Phone className="h-4 w-4 shrink-0" />
+                  <span>撥打 {selectedPoint.phone}</span>
                 </a>
-                {selectedPoint.phone && (
-                  <a
-                    href={`tel:${selectedPoint.phone.replace(/[^0-9]/g, "")}`}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-4 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-100"
-                  >
-                    <Phone className="h-3.5 w-3.5" />
-                    {selectedPoint.phone}
-                  </a>
-                )}
-              </div>
+              )}
             </div>
           </div>
         )}
       </div>
 
-      {/* Clean directory list below map */}
-      <div className="divide-y divide-stone-200 border-t border-b border-stone-200">
-        {visiblePoints.map((pt) => {
-          const isSelected = selectedPoint?.id === pt.id;
-          return (
-            <button
-              key={pt.id}
-              type="button"
-              onClick={() => setSelectedPoint(pt)}
-              className={`flex w-full items-center justify-between gap-4 py-3.5 px-2 text-left transition ${
-                isSelected ? "bg-stone-100/80" : "hover:bg-stone-100/40"
-              }`}
-            >
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-stone-900">{pt.name}</p>
-                <p className="mt-0.5 truncate text-xs text-stone-500">
-                  {pt.schedule ?? pt.address}
-                </p>
-              </div>
-              <span className="shrink-0 text-xs text-stone-400">
-                {pt.subLabel}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      {/* Point List: Collapsible by Trip for Garbage, Flat List for Others */}
+      {activeCategory === "garbage" ? (
+        <div className="space-y-4">
+          {GARBAGE_TRIPS.map((trip) => {
+            const tripStops = MAP_POINTS.filter(
+              (p) =>
+                p.categories.includes("garbage") &&
+                p.garbageTrip === trip.id &&
+                (!normalizedQuery ||
+                  p.name.includes(normalizedQuery) ||
+                  p.address.includes(normalizedQuery))
+            );
 
-      {/* Detailed Air-Raid Shelter Guide & Official Emergency Organization Contacts */}
-      {activeCategory === "shelter" && (
-        <div className="space-y-6 pt-2">
-          {/* 1. Air-Raid Action Guide */}
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-4">
-              <div>
-                <p className="text-xs font-semibold text-orange-800">
-                  防空警報響起・若無法及時進入地下室
-                </p>
-                <h2 className="mt-0.5 text-lg font-bold text-stone-900">
-                  防空避難行動指引
-                </h2>
-              </div>
-              <a
-                href={SHELTER_SOURCE_INFO.npaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#1E5245] hover:underline"
+            if (normalizedQuery && tripStops.length === 0) return null;
+            const isOpen = normalizedQuery ? true : openTripId === trip.id;
+
+            return (
+              <div
+                key={trip.id}
+                className="overflow-hidden rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)]"
               >
-                來源：{SHELTER_SOURCE_INFO.npaTitle}
-                <ExternalLink className="h-3 w-3" />
-              </a>
+                <button
+                  type="button"
+                  onClick={() => handleToggleTrip(trip.id)}
+                  aria-expanded={isOpen}
+                  className="flex min-h-[56px] w-full items-center justify-between gap-4 p-4 text-left hover:bg-[var(--color-bg)]"
+                >
+                  <div className="space-y-1">
+                    <p className="text-[20px] font-bold text-[var(--color-text)]">
+                      {trip.label}（{trip.timeRange}）
+                    </p>
+                    <p className="text-[15px] text-[var(--color-text-muted)]">
+                      共 {tripStops.length} 站 ・ {trip.summary}
+                    </p>
+                  </div>
+                  {isOpen ? (
+                    <ChevronUp className="h-5 w-5 shrink-0 text-[var(--color-primary)]" />
+                  ) : (
+                    <ChevronDown className="h-5 w-5 shrink-0 text-[var(--color-text-muted)]" />
+                  )}
+                </button>
+
+                {isOpen && (
+                  <div className="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
+                    {tripStops.map((pt) => {
+                      const isSelected = selectedPoint?.id === pt.id;
+                      return (
+                        <button
+                          key={pt.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveTrip(trip.id);
+                            setSelectedPoint(pt);
+                          }}
+                          className={`flex min-h-[56px] w-full items-center justify-between gap-4 px-4 py-3 text-left ${
+                            isSelected
+                              ? "bg-[var(--color-received-bg)] font-bold"
+                              : "hover:bg-[var(--color-bg)]"
+                          }`}
+                        >
+                          <span className="text-[18px] text-[var(--color-text)]">
+                            {pt.name}
+                          </span>
+                          <span className="shrink-0 text-[15px] font-bold text-[var(--color-primary)]">
+                            {pt.routeTime}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {normalizedQuery && visiblePoints.length === 0 && (
+            <p className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-6 text-[18px] text-[var(--color-text-muted)]">
+              找不到包含「{normalizedQuery}」的清運點，請試試輸入路名（如：興安街、綏遠二街、漢口街）。
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="divide-y divide-[var(--color-border)] overflow-hidden rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)]">
+          {visiblePoints.map((pt) => {
+            const isSelected = selectedPoint?.id === pt.id;
+            return (
+              <button
+                key={pt.id}
+                type="button"
+                onClick={() => setSelectedPoint(pt)}
+                className={`flex min-h-[56px] w-full flex-col gap-1 px-4 py-3 text-left sm:flex-row sm:items-center sm:justify-between ${
+                  isSelected
+                    ? "bg-[var(--color-received-bg)]"
+                    : "hover:bg-[var(--color-bg)]"
+                }`}
+              >
+                <div className="min-w-0">
+                  <p className="text-[18px] font-bold text-[var(--color-text)]">
+                    {pt.name}
+                  </p>
+                  <p className="text-[15px] text-[var(--color-text-muted)]">
+                    {pt.address}
+                  </p>
+                </div>
+                <span className="shrink-0 text-[15px] font-medium text-[var(--color-primary)]">
+                  {pt.subLabel}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Detailed Air-Raid Guide & Disaster Prevention Contacts (when 緊急避難點 selected) */}
+      {activeCategory === "shelter" && (
+        <div className="space-y-6">
+          <section className="space-y-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-4 sm:p-6">
+            <div className="border-b border-[var(--color-border)] pb-4">
+              <p className="text-[15px] font-bold text-[var(--color-emergency)]">
+                當防空警報響起，若無法及時進入地下室
+              </p>
+              <h2 className="mt-1 text-[22px] font-bold text-[var(--color-text)]">
+                防空避難行動指引
+              </h2>
             </div>
 
-            <div className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-3">
-                {SHELTER_SOURCE_INFO.airRaidSituations.map((s) => (
-                  <div
-                    key={s.place}
-                    className="rounded-xl border border-stone-200/80 bg-[#F7F6F2] p-3.5"
-                  >
-                    <p className="text-sm font-bold text-stone-900">
-                      {s.place}
-                    </p>
-                    <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-stone-600 list-disc pl-4">
-                      {s.items.map((line, i) => (
-                        <li key={i}>{line}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
+            <div className="grid gap-4 md:grid-cols-3">
+              {SHELTER_SOURCE_INFO.airRaidSituations.map((s) => (
+                <div
+                  key={s.place}
+                  className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 space-y-2"
+                >
+                  <h3 className="text-[20px] font-bold text-[var(--color-text)]">
+                    {s.place}
+                  </h3>
+                  <ul className="list-disc space-y-2 pl-5 text-[16px] leading-[1.7] text-[var(--color-text)]">
+                    {s.items.map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-orange-200/70 bg-orange-50/40 p-3.5">
-                  <p className="text-xs font-bold text-orange-900">
-                    避難位置 4 原則
-                  </p>
-                  <ul className="mt-1.5 space-y-1 text-xs text-stone-700">
-                    {SHELTER_SOURCE_INFO.airRaidPrinciples.map((p) => (
-                      <li key={p}>{p}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="rounded-xl border border-orange-200/70 bg-orange-50/40 p-3.5">
-                  <p className="text-xs font-bold text-orange-900">
-                    防護姿勢 4 步驟
-                  </p>
-                  <ul className="mt-1.5 space-y-1 text-xs text-stone-700">
-                    {SHELTER_SOURCE_INFO.airRaidPosture.map((p) => (
-                      <li key={p}>{p}</li>
-                    ))}
-                  </ul>
-                </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 space-y-2">
+                <h3 className="text-[20px] font-bold text-[var(--color-text)]">
+                  避難位置 4 原則
+                </h3>
+                <ul className="space-y-1 text-[16px] leading-[1.7] text-[var(--color-text)]">
+                  {SHELTER_SOURCE_INFO.airRaidPrinciples.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 space-y-2">
+                <h3 className="text-[20px] font-bold text-[var(--color-text)]">
+                  防護姿勢 4 步驟
+                </h3>
+                <ul className="space-y-1 text-[16px] leading-[1.7] text-[var(--color-text)]">
+                  {SHELTER_SOURCE_INFO.airRaidPosture.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
               </div>
             </div>
           </section>
 
-          {/* 2. Kaohsiung Village Disaster Prevention Card - Emergency Contacts */}
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-4">
-              <div>
-                <p className="text-xs font-semibold text-[#1E5245]">
-                  安宜里里民防災卡
-                </p>
-                <h2 className="mt-0.5 text-lg font-bold text-stone-900">
-                  緊急聯絡組織資訊
-                </h2>
-              </div>
+          <section className="space-y-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-4 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-4">
+              <h2 className="text-[22px] font-bold text-[var(--color-text)]">
+                安宜里里民防災卡・緊急聯絡組織
+              </h2>
               <a
                 href={SHELTER_SOURCE_INFO.kcgUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#1E5245] hover:underline"
+                className="inline-flex min-h-[48px] items-center gap-1 text-[15px] font-bold text-[var(--color-primary)] underline underline-offset-4"
               >
-                來源：{SHELTER_SOURCE_INFO.kcgTitle}
-                <ExternalLink className="h-3 w-3" />
+                <span>來源：{SHELTER_SOURCE_INFO.kcgTitle}</span>
+                <ExternalLink className="h-4 w-4 shrink-0" />
               </a>
             </div>
 
-            <div className="grid gap-2.5 sm:grid-cols-2">
+            <div className="grid gap-2 sm:grid-cols-2">
               {SHELTER_SOURCE_INFO.emergencyCenters.map((org) => (
                 <a
                   key={`${org.name}-${org.phone}`}
                   href={`tel:${org.phone.replace(/[^0-9]/g, "")}`}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-stone-200/80 bg-[#F7F6F2]/70 px-4 py-3 transition hover:border-[#1E5245] hover:bg-white"
+                  className="flex min-h-[56px] items-center justify-between gap-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 hover:border-[var(--color-primary)]"
                 >
-                  <span className="text-sm font-medium text-stone-800">
+                  <span className="text-[16px] font-bold text-[var(--color-text)]">
                     {org.name}
                   </span>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold tabular-nums text-[#1E5245]">
-                    <Phone className="h-3.5 w-3.5" />
+                  <span className="inline-flex shrink-0 items-center gap-1.5 text-[18px] font-bold tabular-nums text-[var(--color-primary)]">
+                    <Phone className="h-4 w-4 shrink-0" />
                     {org.phone}
                   </span>
                 </a>

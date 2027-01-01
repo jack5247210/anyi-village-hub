@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   CALENDAR_EVENTS,
   COMMUNITY_COURSES,
@@ -53,12 +53,12 @@ const lunarFormatter = new Intl.DateTimeFormat("zh-TW-u-ca-chinese", {
 });
 
 interface LunarInfo {
-  yearName: string; // e.g. 丙午年
-  monthName: string; // e.g. 十一月
-  dayNum: number; // 1..30
-  dayLabel: string; // e.g. 初一 / 十八
-  shortCellLabel: string; // 初一 shows monthName, otherwise dayLabel
-  routineWorship: string | null; // 初一十五拜神明 / 初二十六拜土地公
+  yearName: string;
+  monthName: string;
+  dayNum: number;
+  dayLabel: string;
+  shortCellLabel: string;
+  routineWorship: string | null;
 }
 
 function getLunarInfo(year: number, monthIndex: number, day: number): LunarInfo {
@@ -73,9 +73,9 @@ function getLunarInfo(year: number, monthIndex: number, day: number): LunarInfo 
 
   let routineWorship: string | null = null;
   if (dayNum === 1 || dayNum === 15) {
-    routineWorship = `農曆${dayLabel}｜適合拜神明、祖先`;
+    routineWorship = `農曆${dayLabel}：適合拜神明、祖先`;
   } else if (dayNum === 2 || dayNum === 16) {
-    routineWorship = `農曆${dayLabel}｜做牙日，適合拜土地公`;
+    routineWorship = `農曆${dayLabel}：做牙日，適合拜土地公`;
   }
 
   return {
@@ -146,7 +146,6 @@ export default function CalendarSection() {
     cells.push(null);
   }
 
-  // Parse selected date for the top Farmer's Almanac tear-off card
   const [selY, selM, selD] = selectedKey.split("-").map(Number);
   const selDateObj = new Date(selY, selM - 1, selD, 12, 0, 0);
   const selWeekday = selDateObj.getDay();
@@ -155,11 +154,6 @@ export default function CalendarSection() {
   const selIsDayOff = selEvents.some((e) => e.isDayOff);
   const selCourses = getCoursesForDate(selectedKey, selWeekday, selIsDayOff);
   const rocYear = selY - 1911;
-
-  const monthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-`;
-  const monthEvents = CALENDAR_EVENTS.filter((e) =>
-    e.date.startsWith(monthPrefix)
-  );
 
   const goPrevMonth = () => {
     if (viewMonth === 0) {
@@ -189,131 +183,37 @@ export default function CalendarSection() {
     viewYear === today.year && viewMonth === today.month;
 
   return (
-    <div className="space-y-8">
-      <header className="border-b border-stone-200 pb-6">
-        <p className="text-xs tracking-wider text-[#9F2B2B]">ALMANAC</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-stone-900">
-          安宜里線上農民曆
+    <div className="space-y-6 text-left">
+      <header className="border-b border-[var(--color-border)] pb-6">
+        <h1 className="text-[28px] font-bold leading-snug text-[var(--color-text)]">
+          農民曆與課程
         </h1>
-        <p className="mt-1.5 text-sm text-stone-500">
-          國農曆對照、放假連假、初一十五拜拜提醒，以及安宜里平安據點課程日期。
+        <p className="mt-2 text-[16px] text-[var(--color-text-muted)]">
+          點選月曆上的日期，下方會顯示當日農曆、放假、拜拜與安宜里平安據點課程。
         </p>
       </header>
 
-      {/* Modern Farmer's Almanac Daily Card (Selected Day / Today) */}
-      <section className="overflow-hidden rounded-2xl border border-[#D8CBB8] bg-[#FCF9F2] shadow-xs">
-        <div className="flex items-center justify-between border-b border-[#E7DEC8] bg-[#9F2B2B] px-5 py-2.5 text-white">
-          <span className="text-xs font-semibold tracking-wider">
-            民國 {rocYear} 年 ・ {selY} 年 {selM} 月
-          </span>
-          <span className="text-xs text-rose-100">
-            {selectedKey === today.key ? "今日日曆" : "已選取日期"}
-          </span>
-        </div>
-
-        <div className="grid gap-5 p-5 sm:grid-cols-[160px_1fr] sm:items-center sm:p-6">
-          {/* Big Almanac Day Number */}
-          <div className="flex items-center gap-4 border-b border-[#E7DEC8] pb-4 sm:flex-col sm:items-center sm:justify-center sm:gap-1 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-5">
-            <span className="text-5xl font-bold leading-none tabular-nums text-[#9F2B2B] sm:text-6xl">
-              {selD}
-            </span>
-            <div className="space-y-0.5 sm:text-center">
-              <p className="text-sm font-bold text-stone-800">
-                星期{WEEKDAYS[selWeekday]}
-              </p>
-              <p className="text-xs font-medium text-[#7C4A2D]">
-                農曆 {selLunar.yearName} {selLunar.monthName}
-                {selLunar.dayLabel}
-              </p>
-            </div>
-          </div>
-
-          {/* Daily Reminders: Worship / Holiday / Community Courses */}
-          <div className="space-y-3">
-            {selLunar.routineWorship && (
-              <div className="inline-flex items-center gap-2 rounded-lg bg-amber-100/80 px-3 py-1.5 text-xs font-semibold text-amber-900">
-                <span>🙏</span>
-                <span>{selLunar.routineWorship}</span>
-              </div>
-            )}
-
-            {selEvents.length > 0 && (
-              <div className="space-y-2">
-                {selEvents.map((ev, i) => (
-                  <div key={i} className="space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                          ev.type === "holiday"
-                            ? "bg-rose-100 text-[#9F2B2B]"
-                            : "bg-amber-100 text-amber-900"
-                        }`}
-                      >
-                        {ev.type === "holiday" ? "放假" : "拜拜"}
-                      </span>
-                      <p className="text-sm font-bold text-stone-900">
-                        {ev.title}
-                      </p>
-                    </div>
-                    <p className="text-xs leading-relaxed text-stone-600">
-                      {ev.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {selCourses.length > 0 && (
-              <div className="space-y-1.5 rounded-xl border border-[#1E5245]/20 bg-white/80 p-3">
-                <p className="text-[11px] font-bold text-[#1E5245]">
-                  當日安宜里平安據點課程
-                </p>
-                {selCourses.map((c) => (
-                  <p key={c.code} className="text-xs text-stone-700">
-                    <span className="font-semibold text-stone-900">
-                      {c.time}
-                    </span>{" "}
-                    ・ {c.name}（{c.fee}）
-                  </p>
-                ))}
-              </div>
-            )}
-
-            {selEvents.length === 0 &&
-              selCourses.length === 0 &&
-              !selLunar.routineWorship && (
-                <p className="text-sm text-stone-500">
-                  本日無國定假日或特別拜拜祭祀，祝安宜里好鄰居平安順心。
-                </p>
-              )}
-          </div>
-        </div>
-      </section>
-
-      {/* Monthly Almanac Calendar Grid */}
-      <div className="rounded-2xl border border-[#E5DEC9] bg-white p-4 sm:p-6 space-y-5">
-        <div className="flex items-center justify-between gap-2">
+      {/* Monthly Calendar Grid (Mobile cells show ONLY date + dots; details right below!) */}
+      <section className="space-y-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={goPrevMonth}
-            className="inline-flex items-center gap-1 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-100"
+            className="inline-flex min-h-[48px] items-center gap-1 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] px-3 text-[16px] font-bold text-[var(--color-text)] hover:border-[var(--color-primary)]"
           >
-            <ChevronLeft className="h-4 w-4" />
-            上個月
+            <ChevronLeft className="h-5 w-5" />
+            <span>上個月</span>
           </button>
 
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-base font-bold tabular-nums text-stone-900 sm:text-lg">
-              {viewYear} 年 {viewMonth + 1} 月
-              <span className="ml-2 text-xs font-normal text-stone-400">
-                民國 {viewYear - 1911} 年
-              </span>
+          <div className="flex items-center gap-2">
+            <h2 className="text-[20px] font-bold tabular-nums text-[var(--color-text)]">
+              {viewYear} 年 {viewMonth + 1} 月（民國 {viewYear - 1911} 年）
             </h2>
             {!isViewingCurrentMonth && (
               <button
                 type="button"
                 onClick={goToday}
-                className="rounded-full border border-[#9F2B2B]/40 px-2.5 py-0.5 text-[11px] font-medium text-[#9F2B2B] transition hover:bg-[#9F2B2B] hover:text-white"
+                className="min-h-[48px] rounded-[8px] border border-[var(--color-primary)] px-3 text-[15px] font-bold text-[var(--color-primary)]"
               >
                 回本月
               </button>
@@ -323,44 +223,44 @@ export default function CalendarSection() {
           <button
             type="button"
             onClick={goNextMonth}
-            className="inline-flex items-center gap-1 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-100"
+            className="inline-flex min-h-[48px] items-center gap-1 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] px-3 text-[16px] font-bold text-[var(--color-text)] hover:border-[var(--color-primary)]"
           >
-            下個月
-            <ChevronRight className="h-4 w-4" />
+            <span>下個月</span>
+            <ChevronRight className="h-5 w-5" />
           </button>
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-stone-500">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm border-2 border-[#9F2B2B]" />
+        <div className="flex flex-wrap gap-x-4 gap-y-2 text-[15px] text-[var(--color-text-muted)]">
+          <span className="inline-flex items-center gap-2">
+            <span className="h-3 w-3 rounded-[4px] border-2 border-[var(--color-primary)]" />
             今天
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-stone-200 shadow-inner" />
+          <span className="inline-flex items-center gap-2">
+            <span className="h-3 w-3 rounded-[4px] bg-[var(--color-received-bg)]" />
             已過去日期
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#9F2B2B]" />
+          <span className="inline-flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-emergency)]" />
             放假
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-amber-500" />
+          <span className="inline-flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-pinned-bg)]" />
             拜拜／初一十五
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#1E5245]" />
-            據點課程（116/1–3月）
+          <span className="inline-flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-done)]" />
+            據點課程
           </span>
         </div>
 
         {/* Weekday Headers */}
-        <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-stone-500">
+        <div className="grid grid-cols-7 gap-1 text-center text-[15px] font-bold text-[var(--color-text-muted)] sm:gap-2">
           {WEEKDAYS.map((day, idx) => (
             <div
               key={day}
-              className={`py-1 ${
-                idx === 0 || idx === 6 ? "text-[#9F2B2B]" : ""
+              className={`py-2 ${
+                idx === 0 || idx === 6 ? "text-[var(--color-emergency)]" : ""
               }`}
             >
               {day}
@@ -369,13 +269,13 @@ export default function CalendarSection() {
         </div>
 
         {/* Days Grid */}
-        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+        <div className="grid grid-cols-7 gap-1 sm:gap-2">
           {cells.map((day, index) => {
             if (day === null) {
               return (
                 <div
                   key={`empty-${index}`}
-                  className="min-h-[64px] sm:min-h-[108px]"
+                  className="min-h-[52px] sm:min-h-[96px]"
                 />
               );
             }
@@ -400,115 +300,166 @@ export default function CalendarSection() {
                 key={dateKey}
                 type="button"
                 onClick={() => setSelectedKey(dateKey)}
-                className={`relative flex min-h-[64px] flex-col items-center justify-between rounded-xl p-1 text-center transition sm:min-h-[108px] sm:items-stretch sm:p-2 sm:text-left ${
+                aria-label={`${viewYear}年${viewMonth + 1}月${day}日`}
+                className={`flex min-h-[52px] flex-col items-center justify-between rounded-[8px] p-1 sm:min-h-[96px] sm:items-start sm:p-2 ${
                   isToday
-                    ? "border-2 border-[#9F2B2B] bg-[#FCF5F2] shadow-xs"
+                    ? "border-2 border-[var(--color-primary)] bg-[var(--color-card)]"
                     : isPast
-                    ? "border border-stone-200/70 bg-stone-200/65 text-stone-400 shadow-[inset_0_2px_6px_rgba(28,25,23,0.08)]"
-                    : "border border-stone-200/80 bg-white hover:border-[#9F2B2B]/50"
+                    ? "border border-[var(--color-border)] bg-[var(--color-received-bg)] text-[var(--color-received-text)]"
+                    : "border border-[var(--color-border)] bg-[var(--color-card)] hover:border-[var(--color-primary)]"
                 } ${
                   isSelected && !isToday
-                    ? "ring-2 ring-[#9F2B2B]/50 ring-offset-1"
+                    ? "outline-2 outline-[var(--color-primary)] outline-offset-1"
                     : ""
                 }`}
               >
-                <div className="flex w-full items-start justify-center sm:justify-between">
-                  <div>
-                    <span
-                      className={`block text-xs font-bold leading-none tabular-nums sm:text-sm ${
-                        isToday
-                          ? "text-[#9F2B2B]"
-                          : isPast
-                          ? "text-stone-400"
-                          : hasHoliday || isWeekend
-                          ? "text-[#9F2B2B]"
-                          : "text-stone-800"
-                      }`}
-                    >
-                      {day}
-                    </span>
-                    <span
-                      className={`mt-0.5 block text-[9px] leading-tight sm:text-[10px] ${
-                        isPast
-                          ? "text-stone-400/80"
-                          : lunar.dayNum === 1 || lunar.dayNum === 15
-                          ? "font-semibold text-amber-700"
-                          : "text-stone-400"
-                      }`}
-                    >
-                      {lunar.shortCellLabel}
-                    </span>
-                  </div>
+                <div className="flex w-full items-center justify-center sm:justify-between">
+                  <span
+                    className={`text-[16px] font-bold leading-none tabular-nums ${
+                      isToday
+                        ? "text-[var(--color-primary)]"
+                        : isPast
+                        ? "text-[var(--color-received-text)]"
+                        : hasHoliday || isWeekend
+                        ? "text-[var(--color-emergency)]"
+                        : "text-[var(--color-text)]"
+                    }`}
+                  >
+                    {day}
+                  </span>
+                  <span className="hidden text-[15px] text-[var(--color-text-muted)] sm:inline">
+                    {lunar.shortCellLabel}
+                  </span>
+                </div>
 
-                  {isToday && (
-                    <span className="hidden rounded bg-[#9F2B2B] px-1 py-0.5 text-[9px] font-bold leading-none text-white sm:inline">
-                      今
-                    </span>
+                {/* Mobile: ONLY clean colored dots (no cramped text) */}
+                <div className="mt-1 flex items-center justify-center gap-1 sm:hidden">
+                  {hasHoliday && (
+                    <span className="h-2 w-2 rounded-full bg-[var(--color-emergency)]" />
+                  )}
+                  {hasWorship && (
+                    <span className="h-2 w-2 rounded-full bg-[var(--color-pinned-bg)]" />
+                  )}
+                  {dayCourses.length > 0 && (
+                    <span className="h-2 w-2 rounded-full bg-[var(--color-done)]" />
                   )}
                 </div>
 
-                {/* Bottom markers */}
-                <div className="w-full space-y-0.5 overflow-hidden">
-                  <div className="flex items-center justify-center gap-1 sm:hidden">
-                    {hasHoliday && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#9F2B2B]" />
-                    )}
-                    {hasWorship && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                    )}
-                    {dayCourses.length > 0 && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#1E5245]" />
-                    )}
-                  </div>
-
-                  <div className="hidden space-y-0.5 sm:block">
-                    {dayEvents.slice(0, 1).map((ev, i) => (
-                      <p
-                        key={i}
-                        className={`truncate rounded px-1 py-0.5 text-[10px] font-medium leading-tight ${
-                          ev.type === "holiday"
-                            ? isPast
-                              ? "bg-rose-100/60 text-rose-400"
-                              : "bg-rose-50 text-[#9F2B2B]"
-                            : isPast
-                            ? "bg-amber-100/60 text-amber-500/80"
-                            : "bg-amber-50 text-amber-800"
-                        }`}
-                      >
-                        {ev.shortLabel}
-                      </p>
-                    ))}
-                    {dayCourses.map((course) => (
-                      <p
-                        key={course.code}
-                        className={`truncate rounded px-1 py-0.5 text-[10px] font-medium leading-tight ${
-                          isPast
-                            ? "bg-emerald-50/50 text-emerald-700/50"
-                            : "bg-emerald-50 text-[#1E5245]"
-                        }`}
-                      >
-                        課・{course.shortName}
-                      </p>
-                    ))}
-                  </div>
+                {/* Desktop: concise event & course labels */}
+                <div className="hidden w-full space-y-1 sm:block">
+                  {dayEvents.slice(0, 1).map((ev, i) => (
+                    <p
+                      key={i}
+                      className={`truncate rounded-[4px] px-1 text-[15px] leading-tight ${
+                        ev.type === "holiday"
+                          ? "bg-[#FDECEC] text-[var(--color-emergency)]"
+                          : "bg-[var(--color-progress-bg)] text-[var(--color-progress-text)]"
+                      }`}
+                    >
+                      {ev.shortLabel}
+                    </p>
+                  ))}
+                  {dayCourses.length > 0 && (
+                    <p className="truncate rounded-[4px] bg-[#E6F4EC] px-1 text-[15px] leading-tight text-[var(--color-done)]">
+                      課（{dayCourses.length}）
+                    </p>
+                  )}
                 </div>
               </button>
             );
           })}
         </div>
-      </div>
+      </section>
 
-      {/* Ping-An Community Hub Course Schedule (116 年 1–3 月) */}
-      <section className="rounded-2xl border border-stone-200/90 bg-white p-6 space-y-5">
-        <div className="flex flex-col gap-2 border-b border-stone-100 pb-4 sm:flex-row sm:items-end sm:justify-between">
+      {/* Selected Date Detail Card (Below Calendar) */}
+      <section className="space-y-4 rounded-[8px] border-2 border-[var(--color-primary)] bg-[var(--color-card)] p-4 sm:p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border)] pb-4">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E5245]">
-              <BookOpen className="h-3.5 w-3.5" />
+            <p className="text-[15px] font-bold text-[var(--color-primary)]">
+              {selectedKey === today.key ? "今天" : "已選擇日期"} ・ 民國{" "}
+              {rocYear} 年
+            </p>
+            <h2 className="mt-1 text-[22px] font-bold text-[var(--color-text)]">
+              {selY} 年 {selM} 月 {selD} 日（星期{WEEKDAYS[selWeekday]}）
+            </h2>
+          </div>
+          <p className="text-[18px] font-bold text-[var(--color-progress-text)]">
+            農曆 {selLunar.yearName} {selLunar.monthName}
+            {selLunar.dayLabel}
+          </p>
+        </div>
+
+        <div className="space-y-4">
+          {selLunar.routineWorship && (
+            <p className="rounded-[8px] bg-[var(--color-progress-bg)] px-4 py-3 text-[16px] font-bold text-[var(--color-progress-text)]">
+              {selLunar.routineWorship}
+            </p>
+          )}
+
+          {selEvents.map((ev, i) => (
+            <div
+              key={i}
+              className="space-y-1 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`rounded-[8px] px-2 py-0.5 text-[15px] font-bold ${
+                    ev.type === "holiday"
+                      ? "bg-[#FDECEC] text-[var(--color-emergency)]"
+                      : "bg-[var(--color-progress-bg)] text-[var(--color-progress-text)]"
+                  }`}
+                >
+                  {ev.type === "holiday" ? "放假" : "拜拜"}
+                </span>
+                <p className="text-[18px] font-bold text-[var(--color-text)]">
+                  {ev.title}
+                </p>
+              </div>
+              <p className="text-[16px] leading-[1.7] text-[var(--color-text-muted)]">
+                {ev.description}
+              </p>
+            </div>
+          ))}
+
+          {selCourses.length > 0 && (
+            <div className="space-y-2 rounded-[8px] border border-[#B7DFC8] bg-[#E6F4EC] p-4">
+              <p className="text-[16px] font-bold text-[var(--color-done)]">
+                當日安宜里平安據點課程（共 {selCourses.length} 堂）
+              </p>
+              <ul className="space-y-2">
+                {selCourses.map((c) => (
+                  <li
+                    key={c.code}
+                    className="text-[18px] text-[var(--color-text)]"
+                  >
+                    <span className="font-bold">{c.time}</span> ・ {c.name}（
+                    {c.fee}）
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {selEvents.length === 0 &&
+            selCourses.length === 0 &&
+            !selLunar.routineWorship && (
+              <p className="text-[18px] text-[var(--color-text-muted)]">
+                本日無國定假日、拜拜或據點課程。
+              </p>
+            )}
+        </div>
+      </section>
+
+      {/* Clean Card Grid for Ping-An Community Hub Courses (116 年 01-03 月) */}
+      <section className="space-y-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-border)] pb-4">
+          <div>
+            <p className="text-[15px] font-bold text-[var(--color-primary)]">
               {COURSE_TERM_INFO.organizer}
             </p>
-            <h3 className="mt-1 text-lg font-bold text-stone-900">
-              {COURSE_TERM_INFO.termLabel} 據點課程表
-            </h3>
+            <h2 className="mt-1 text-[22px] font-bold text-[var(--color-text)]">
+              {COURSE_TERM_INFO.termLabel} 課程表
+            </h2>
           </div>
           <button
             type="button"
@@ -517,102 +468,47 @@ export default function CalendarSection() {
               setViewMonth(0);
               setSelectedKey("2027-01-04");
             }}
-            className="self-start rounded-lg border border-[#1E5245]/30 px-3 py-1.5 text-xs font-medium text-[#1E5245] transition hover:bg-[#1E5245] hover:text-white sm:self-auto"
+            className="min-h-[48px] rounded-[8px] bg-[var(--color-primary)] px-4 text-[16px] font-bold text-white hover:opacity-90"
           >
-            跳至 116 年 1 月看課表
+            在月曆查看 116 年 1 月
           </button>
         </div>
 
-        <div className="divide-y divide-stone-200 border-t border-b border-stone-200">
+        <div className="grid gap-4 sm:grid-cols-2">
           {COMMUNITY_COURSES.map((course) => (
             <div
               key={course.code}
-              className="flex flex-col gap-1.5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col justify-between gap-2 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4"
             >
-              <div className="flex items-baseline gap-3">
-                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-stone-100 text-xs font-bold text-stone-700">
-                  {course.code}
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-stone-900">
-                    {course.name}
-                  </p>
-                  <p className="text-xs text-stone-500">
-                    每{course.dayLabel} {course.time} ・ 名額 {course.quota} 人
-                  </p>
-                </div>
+              <div className="space-y-1">
+                <p className="text-[15px] font-bold text-[var(--color-primary)]">
+                  課程 {course.code} ・ 每{course.dayLabel} {course.time}
+                </p>
+                <h3 className="text-[20px] font-bold text-[var(--color-text)]">
+                  {course.name}
+                </h3>
               </div>
-              <div className="pl-9 text-xs sm:pl-0 sm:text-right">
-                <span
-                  className={`font-semibold ${
-                    course.fee === "免費"
-                      ? "text-[#1E5245]"
-                      : "text-stone-800"
-                  }`}
-                >
+              <p className="text-[16px] text-[var(--color-text-muted)]">
+                名額 {course.quota} 人 ・ 共 {course.sessions} 堂課 ・{" "}
+                <span className="font-bold text-[var(--color-text)]">
                   {course.fee}
                 </span>
-                <span className="ml-1.5 text-stone-400">
-                  （共 {course.sessions} 堂課）
-                </span>
-              </div>
+              </p>
             </div>
           ))}
         </div>
 
-        <ul className="space-y-1.5 text-xs leading-relaxed text-stone-500 list-disc pl-4">
-          {COURSE_TERM_INFO.notes.map((note, idx) => (
-            <li key={idx}>{note}</li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Monthly Holiday & Worship List */}
-      {monthEvents.length > 0 && (
-        <section className="space-y-3">
-          <h3 className="text-xs font-semibold tracking-wider text-stone-400">
-            {viewYear} 年 {viewMonth + 1} 月放假與拜拜一覽
+        <div className="space-y-2 border-t border-[var(--color-border)] pt-4">
+          <h3 className="text-[18px] font-bold text-[var(--color-text)]">
+            報名與上課須知
           </h3>
-          <div className="divide-y divide-stone-200 rounded-2xl border border-stone-200/90 bg-white">
-            {monthEvents.map((ev, i) => {
-              const isPast = ev.date < today.key;
-              return (
-                <button
-                  key={`${ev.date}-${i}`}
-                  type="button"
-                  onClick={() => setSelectedKey(ev.date)}
-                  className={`flex w-full items-start justify-between gap-4 px-5 py-4 text-left transition hover:bg-stone-50 ${
-                    isPast ? "opacity-60" : ""
-                  }`}
-                >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold tabular-nums text-stone-400">
-                        {ev.date.slice(5).replace("-", "/")}
-                      </span>
-                      <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                          ev.type === "holiday"
-                            ? "bg-rose-50 text-[#9F2B2B]"
-                            : "bg-amber-50 text-amber-800"
-                        }`}
-                      >
-                        {ev.type === "holiday" ? "放假" : "拜拜"}
-                      </span>
-                      <span className="text-sm font-bold text-stone-900">
-                        {ev.title}
-                      </span>
-                    </div>
-                    <p className="text-xs leading-relaxed text-stone-500">
-                      {ev.description}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
+          <ul className="list-disc space-y-2 pl-5 text-[16px] leading-[1.7] text-[var(--color-text-muted)]">
+            {COURSE_TERM_INFO.notes.map((note, idx) => (
+              <li key={idx}>{note}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </div>
   );
 }
