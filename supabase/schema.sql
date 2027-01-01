@@ -24,6 +24,7 @@ create table if not exists public.announcement_drafts (
   content text not null,
   category text not null default '里政公告',
   image_url text,
+  gallery_urls text[],
   status text not null default 'pending' check (status in ('pending', 'published', 'cancelled')),
   created_at timestamptz not null default now()
 );
