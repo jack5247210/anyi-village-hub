@@ -134,7 +134,7 @@ export const HOTLINE_GROUPS: HotlineGroup[] = [
         number: "07-3229596",
         name: "安宜里辦公室（周黃俊宇里長）",
         description: "高雄市三民區綏遠二街123號",
-        hours: "週一至週五 08:30–17:30",
+        hours: "每日 08:00–22:00",
       },
       {
         number: "0972-003776",
