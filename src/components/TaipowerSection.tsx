@@ -4,7 +4,6 @@ import { useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  Download,
   ExternalLink,
   Maximize2,
 } from "lucide-react";
@@ -129,21 +128,6 @@ function RecordCard({
             )}
           </div>
         )}
-
-        {/* Download Original File(s) */}
-        <div className="flex flex-wrap gap-3 border-t border-[var(--color-border)] pt-4">
-          {record.files.map((file) => (
-            <a
-              key={file.href}
-              href={file.href}
-              download={file.downloadName}
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-[8px] border border-[var(--color-primary)] bg-[var(--color-card)] px-4 py-2 text-[16px] font-bold text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"
-            >
-              <Download className="h-4 w-4 shrink-0" />
-              <span>{file.label}</span>
-            </a>
-          ))}
-        </div>
       </div>
     </section>
   );
@@ -169,7 +153,7 @@ export default function TaipowerSection() {
             台電協助金支用明細
           </h1>
           <p className="mt-2 text-[16px] text-[var(--color-text-muted)]">
-            依年度（民國 99 年至 114 年）提供高雄市三民區公所公開之原始表單圖片與原檔下載，點選圖片可放大檢視。
+            依年度（民國 99 年至 114 年）呈現高雄市三民區公所公開之原始表單圖片，點選圖片可放大檢視。
           </p>
         </div>
 
@@ -248,7 +232,7 @@ export default function TaipowerSection() {
         >
           {TAIPOWER_SOURCE.name}
         </a>
-        ，本站直接呈現原檔圖片並提供原始 PDF／ODS 檔案下載。
+        ，如需完整原始檔案，請直接至三民區公所網站查閱下載。
       </footer>
 
       {lightbox && (
