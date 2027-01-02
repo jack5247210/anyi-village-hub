@@ -1,141 +1,317 @@
-export interface TaipowerExpenseItem {
-  /** 核銷月日（例如 "08/26"），若原表未列月日則為 null */
-  date: string | null;
-  /** 業務科目（例如 "業務費"、"獎補助費"），若原表為核銷日期制則為 null */
-  category: string | null;
-  /** 支用項目名稱／支用摘要（照原表文字） */
-  description: string;
-  /** 金額（新台幣元） */
-  amount: number;
+export interface TaipowerFileLink {
+  label: string;
+  href: string;
+  fileType: "PDF" | "ODS";
+  downloadName: string;
 }
 
-export interface TaipowerYearGroup {
-  /** 民國年（數字，用於排序與篩選） */
-  rocYear: number;
-  /** 西元年 */
-  adYear: number;
-  /** 顯示標題 */
-  yearLabel: string;
-  /** 官方表單名稱 */
+export interface TaipowerImageItem {
+  url: string;
+  caption: string;
+}
+
+export interface TaipowerRecord {
+  id: string;
+  /** 用於分類篩選按鈕的短標籤（依日期由新到舊） */
+  filterLabel: string;
+  /** 標題 */
+  yearTitle: string;
+  /** 官方檔案名稱說明 */
   documentTitle: string;
-  /** 類型標記 */
-  programType: "台電促協金" | "輸變電協助金";
-  /** 明細項目 */
-  items: TaipowerExpenseItem[];
+  /** 計畫類型 */
+  programType: "台電促協金" | "輸變電協助金" | "促協金＋輸變電協助金";
+  /** 原始表單圖片（可點擊放大與左右切換） */
+  images: TaipowerImageItem[];
+  /** 原始檔案下載連結 */
+  files: TaipowerFileLink[];
 }
 
-/**
- * 依日期（民國年度由新到舊，同年度依核銷日期由先到後）整理安宜里台電協助金支用明細。
- * 金額與項目文字均依據原表實錄。
- */
-export const TAIPOWER_GROUPS: TaipowerYearGroup[] = [
+export const TAIPOWER_SOURCE = {
+  name: "高雄市三民區公所網站 — 收支概況",
+  url: "https://smd.kcg.gov.tw/News.aspx?n=191BB99CABB1BF42&sms=1ECC6B2FB8BF6859",
+} as const;
+
+export const TAIPOWER_RECORDS: TaipowerRecord[] = [
   {
-    rocYear: 114,
-    adYear: 2025,
-    yearLabel: "民國 114 年（2025）",
+    id: "114",
+    filterLabel: "114 年",
+    yearTitle: "民國 114 年（2025）",
     documentTitle: "安宜里 114 年台電促協金支用明細一覽表",
     programType: "台電促協金",
-    items: [
-      { category: "業務費", date: null, description: "影印紙(A4 粉紅)", amount: 1000 },
-      { category: "業務費", date: null, description: "志工工作服", amount: 71200 },
-      { category: "業務費", date: null, description: "里辦公處文具", amount: 557 },
-      { category: "獎補助費", date: null, description: "發放家戶生活扶助金", amount: 274400 },
-      { category: "獎補助費", date: null, description: "電協金會議飲料及便當", amount: 1440 },
-      { category: "獎補助費", date: null, description: "戶長名冊(發放生活扶助金)", amount: 462 },
-      { category: "獎補助費", date: null, description: "空白紅包袋(發放促協金用)", amount: 900 },
-      { category: "獎補助費", date: null, description: "巡守隊志工鄰長登革熱宣導餐會", amount: 13828 },
+    images: [
+      {
+        url: "/taipower/images/114-taipower-anyi-p1.png",
+        caption: "安宜里 114 年台電促協金支用明細一覽表",
+      },
+    ],
+    files: [
+      {
+        label: "下載 114 年明細原始檔（PDF）",
+        href: "/taipower/files/114-taipower-anyi.pdf",
+        fileType: "PDF",
+        downloadName: "安宜里114年台電促協金支用明細一覽表.pdf",
+      },
     ],
   },
   {
-    rocYear: 113,
-    adYear: 2024,
-    yearLabel: "民國 113 年（2024）",
+    id: "113",
+    filterLabel: "113 年",
+    yearTitle: "民國 113 年（2024）",
     documentTitle: "安宜里 113 年台電促協金支用明細一覽表",
     programType: "台電促協金",
-    items: [
-      { category: "業務費", date: null, description: "購志工長褲", amount: 72000 },
-      { category: "業務費", date: null, description: "文具", amount: 757 },
-      { category: "獎補助費", date: null, description: "戶長名冊", amount: 469 },
-      { category: "獎補助費", date: null, description: "發放家戶生活扶助金", amount: 272600 },
-      { category: "獎補助費", date: null, description: "台電促協金小組會議用便當飲料", amount: 1120 },
-      { category: "獎補助費", date: null, description: "登革熱宣導志工餐會", amount: 16000 },
-      { category: "獎補助費", date: null, description: "文具", amount: 841 },
+    images: [
+      {
+        url: "/taipower/images/113-taipower-anyi-p1.png",
+        caption: "安宜里 113 年台電促協金支用明細一覽表",
+      },
+    ],
+    files: [
+      {
+        label: "下載 113 年明細原始檔（PDF）",
+        href: "/taipower/files/113-taipower-anyi.pdf",
+        fileType: "PDF",
+        downloadName: "安宜里113年台電促協金支用明細一覽表.pdf",
+      },
     ],
   },
   {
-    rocYear: 104,
-    adYear: 2015,
-    yearLabel: "民國 104 年（2015）",
-    documentTitle:
-      "台電公司協助本所辦理「102 年度輸變電協助金（施工中）-新建工程工程（完工）第二期-安宜里支用明細一覽表",
-    programType: "輸變電協助金",
-    items: [
-      { category: null, date: "104/12/14", description: "生活扶助金", amount: 521200 },
-      { category: null, date: "104/12/23", description: "發放文具誤餐等", amount: 12637 },
-      { category: null, date: "104/12/28", description: "監視系統", amount: 95000 },
-      { category: null, date: "104/12/29", description: "廣播系統", amount: 93000 },
-      { category: null, date: "104/12/31", description: "巷道美綠化", amount: 51922 },
+    id: "112",
+    filterLabel: "112 年",
+    yearTitle: "民國 112 年（2023）",
+    documentTitle: "安宜里 112 年台電促協金支用明細一覽表",
+    programType: "台電促協金",
+    images: [
+      {
+        url: "/taipower/images/112-taipower-anyi-p1.png",
+        caption: "安宜里 112 年台電促協金支用明細一覽表",
+      },
+    ],
+    files: [
+      {
+        label: "下載 112 年明細原始檔（PDF）",
+        href: "/taipower/files/112-taipower-anyi.pdf",
+        fileType: "PDF",
+        downloadName: "安宜里112年台電促協金支用明細一覽表.pdf",
+      },
     ],
   },
   {
-    rocYear: 102,
-    adYear: 2013,
-    yearLabel: "民國 102 年（2013）",
-    documentTitle:
-      "台電公司協助本所辦理「96 年度輸變電協助金-新建工程工程（施工中）」第一期-安宜里支用明細一覽表",
-    programType: "輸變電協助金",
-    items: [
-      { category: null, date: "102/03/13", description: "支屋後溝清疏", amount: 80000 },
+    id: "111",
+    filterLabel: "111 年",
+    yearTitle: "民國 111 年（2022）",
+    documentTitle: "安宜里 111 年台電促協金支用明細一覽表",
+    programType: "台電促協金",
+    images: [
+      {
+        url: "/taipower/images/111-taipower-anyi-p1.png",
+        caption: "安宜里 111 年台電促協金支用明細一覽表",
+      },
+    ],
+    files: [
+      {
+        label: "下載 111 年明細原始檔（PDF）",
+        href: "/taipower/files/111-taipower-anyi.pdf",
+        fileType: "PDF",
+        downloadName: "安宜里111年台電促協金支用明細一覽表.pdf",
+      },
     ],
   },
   {
-    rocYear: 101,
-    adYear: 2012,
-    yearLabel: "民國 101 年（2012）",
-    documentTitle:
-      "台電公司協助本所辦理「96 年度輸變電協助金-新建工程工程（施工中）」第一期-安宜里支用明細一覽表",
-    programType: "輸變電協助金",
-    items: [
-      { category: null, date: "101/08/01", description: "補助參觀環台公路賽用便當", amount: 3600 },
-      { category: null, date: "101/08/21", description: "睦鄰文康活動", amount: 27300 },
+    id: "110",
+    filterLabel: "110 年",
+    yearTitle: "民國 110 年（2021）",
+    documentTitle: "安宜里 110 年度台電促協金支用明細一覽表",
+    programType: "台電促協金",
+    images: [
+      {
+        url: "/taipower/images/110-taipower-anyi-p1.png",
+        caption: "安宜里 110 年度台電促協金支用明細一覽表",
+      },
+    ],
+    files: [
+      {
+        label: "下載 110 年明細原始檔（PDF）",
+        href: "/taipower/files/110-taipower-anyi.pdf",
+        fileType: "PDF",
+        downloadName: "安宜里110年度台電促協金支用明細一覽表.pdf",
+      },
     ],
   },
   {
-    rocYear: 100,
-    adYear: 2011,
-    yearLabel: "民國 100 年（2011）",
-    documentTitle:
-      "台電公司協助本所辦理「96 年度輸變電協助金-新建工程工程（施工中）」第一期-安宜里支用明細一覽表",
-    programType: "輸變電協助金",
-    items: [
-      { category: null, date: "100/03/21", description: "滅火器 50 組", amount: 80000 },
-      { category: null, date: "100/10/17", description: "秋節活動舞台及音響租用", amount: 10000 },
-      { category: null, date: "100/10/18", description: "秋節活動筍湯炒米粉及桌椅租用", amount: 85500 },
-      { category: null, date: "100/10/18", description: "分送里民日用品禮盒", amount: 93790 },
-      { category: null, date: "100/10/19", description: "秋節活動摸彩金", amount: 75000 },
-      { category: null, date: "100/10/20", description: "原住民燒烤", amount: 60000 },
-      { category: null, date: "100/11/01", description: "秋節活動紅布條", amount: 1000 },
-      { category: null, date: "100/11/01", description: "秋節活動用文宣影印", amount: 4500 },
-      { category: null, date: "100/11/01", description: "秋節聯歡活動雜支", amount: 6470 },
+    id: "109",
+    filterLabel: "109 年",
+    yearTitle: "民國 109 年（2020）",
+    documentTitle: "109 年台電促協金安宜里支用情形明細表",
+    programType: "台電促協金",
+    images: [
+      {
+        url: "/taipower/images/109-taipower-anyi-p1.png",
+        caption: "109 年台電促協金安宜里支用情形明細表",
+      },
+    ],
+    files: [
+      {
+        label: "下載 109 年明細原始檔（PDF）",
+        href: "/taipower/files/109-taipower-anyi.pdf",
+        fileType: "PDF",
+        downloadName: "109年台電促協金安宜里支用情形明細表.pdf",
+      },
     ],
   },
   {
-    rocYear: 99,
-    adYear: 2010,
-    yearLabel: "民國 99 年（2010）",
+    id: "108",
+    filterLabel: "108 年",
+    yearTitle: "民國 108 年（2019）",
+    documentTitle: "108 年度台電輸變電促協金結算明細表（含結算明細 PDF 與完整 ODS）",
+    programType: "台電促協金",
+    images: [
+      {
+        url: "/taipower/images/108-taipower-anyi-ods.png",
+        caption: "108 年度台電輸變電促協金結算明細表（安宜里・完整明細）",
+      },
+      {
+        url: "/taipower/images/108-taipower-settlement-p1.png",
+        caption: "108 年台電公司促協金結算明細表（PDF 原件）",
+      },
+    ],
+    files: [
+      {
+        label: "下載 108 年結算明細原檔（ODS）",
+        href: "/taipower/files/108-taipower-sanmin.ods",
+        fileType: "ODS",
+        downloadName: "108年度台電輸變電促協金結算明細表.ods",
+      },
+      {
+        label: "下載 108 年結算明細原檔（PDF）",
+        href: "/taipower/files/108-taipower-settlement.pdf",
+        fileType: "PDF",
+        downloadName: "108年台電公司促協金結算明細表.pdf",
+      },
+    ],
+  },
+  {
+    id: "107",
+    filterLabel: "107 年",
+    yearTitle: "民國 107 年（2018）",
+    documentTitle: "107 年台電公司促協金結算明細表（安宜里）",
+    programType: "台電促協金",
+    images: [
+      {
+        url: "/taipower/images/107-taipower-anyi-ods.png",
+        caption: "107 年台電公司促協金結算明細表（安宜里）",
+      },
+    ],
+    files: [
+      {
+        label: "下載 104–107 年區公所原始試算表（ODS）",
+        href: "/taipower/files/104-107-taipower-sanmin.ods",
+        fileType: "ODS",
+        downloadName: "104至107年台電公司促協金結算明細表.ods",
+      },
+    ],
+  },
+  {
+    id: "106",
+    filterLabel: "106 年",
+    yearTitle: "民國 106 年（2017）",
+    documentTitle: "106 年台電公司促協金結算明細表（第一期款、第二期款）",
+    programType: "台電促協金",
+    images: [
+      {
+        url: "/taipower/images/106-taipower-anyi-p1-ods.png",
+        caption: "106 年台電公司促協金結算明細表・第一期款（安宜里）",
+      },
+      {
+        url: "/taipower/images/106-taipower-anyi-p2-ods.png",
+        caption: "106 年台電公司促協金結算明細表・第二期款（安宜里）",
+      },
+    ],
+    files: [
+      {
+        label: "下載 104–107 年區公所原始試算表（ODS）",
+        href: "/taipower/files/104-107-taipower-sanmin.ods",
+        fileType: "ODS",
+        downloadName: "104至107年台電公司促協金結算明細表.ods",
+      },
+    ],
+  },
+  {
+    id: "105",
+    filterLabel: "105 年",
+    yearTitle: "民國 105 年（2016）",
+    documentTitle: "105 年台電公司促協金結算明細表（列入 106 年度預算）",
+    programType: "台電促協金",
+    images: [
+      {
+        url: "/taipower/images/105-taipower-anyi-ods.png",
+        caption: "105 年台電公司促協金結算明細表（安宜里）",
+      },
+    ],
+    files: [
+      {
+        label: "下載 104–107 年區公所原始試算表（ODS）",
+        href: "/taipower/files/104-107-taipower-sanmin.ods",
+        fileType: "ODS",
+        downloadName: "104至107年台電公司促協金結算明細表.ods",
+      },
+    ],
+  },
+  {
+    id: "104",
+    filterLabel: "104 年",
+    yearTitle: "民國 104 年（2015）",
     documentTitle:
-      "台電公司協助本所辦理「96 年度輸變電協助金-新建工程工程（施工中）」第一期-安宜里支用明細一覽表",
+      "104 年台電公司促協金結算明細表 暨 102 年度輸變電協助金（完工）第二期（104 年核銷）",
+    programType: "促協金＋輸變電協助金",
+    images: [
+      {
+        url: "/taipower/images/104-taipower-anyi-ods.png",
+        caption: "104 年台電公司促協金結算明細表（安宜里）",
+      },
+      {
+        url: "/taipower/images/104-transmission-phase2-anyi-p1.png",
+        caption: "102 年度輸變電協助金（完工）第二期・104 年核銷（安宜里）",
+      },
+    ],
+    files: [
+      {
+        label: "下載 104–107 年促協金原始試算表（ODS）",
+        href: "/taipower/files/104-107-taipower-sanmin.ods",
+        fileType: "ODS",
+        downloadName: "104至107年台電公司促協金結算明細表.ods",
+      },
+      {
+        label: "下載 102 年度輸變電協助金第二期原檔（PDF）",
+        href: "/taipower/files/104-transmission-phase2-anyi.pdf",
+        fileType: "PDF",
+        downloadName: "102年度輸變電協助金第二期-安宜里支用明細一覽表.pdf",
+      },
+    ],
+  },
+  {
+    id: "99-102",
+    filterLabel: "99–102 年",
+    yearTitle: "民國 99–102 年（2010–2013）",
+    documentTitle:
+      "台電公司協助本所辦理「96 年度輸變電協助金-新建工程（施工中）」第一期－安宜里支用明細一覽表",
     programType: "輸變電協助金",
-    items: [
-      { category: null, date: "99/08/26", description: "說明會大型舞台車", amount: 10000 },
-      { category: null, date: "99/08/26", description: "說明會場地佈置費棚架", amount: 17000 },
-      { category: null, date: "99/08/26", description: "說明會點心", amount: 50000 },
-      { category: null, date: "99/08/27", description: "說明會紅布條", amount: 3000 },
-      { category: null, date: "99/09/02", description: "說明會用茶水", amount: 5000 },
-      { category: null, date: "99/09/02", description: "說明會用座椅租用", amount: 5000 },
-      { category: null, date: "99/12/20", description: "禮券用印製通知單", amount: 1400 },
-      { category: null, date: "99/12/20", description: "禮券用印製兌領信封袋", amount: 4200 },
-      { category: null, date: "99/12/20", description: "購禮券", amount: 363216 },
+    images: [
+      {
+        url: "/taipower/images/99-102-transmission-phase1-anyi-p1.png",
+        caption: "96 年度輸變電協助金第一期（第 1 頁：99–100 年）",
+      },
+      {
+        url: "/taipower/images/99-102-transmission-phase1-anyi-p2.png",
+        caption: "96 年度輸變電協助金第一期（第 2 頁：100–102 年）",
+      },
+    ],
+    files: [
+      {
+        label: "下載 99–102 年第一期明細原始檔（PDF）",
+        href: "/taipower/files/99-102-transmission-phase1-anyi.pdf",
+        fileType: "PDF",
+        downloadName: "96年度輸變電協助金第一期-安宜里支用明細一覽表.pdf",
+      },
     ],
   },
 ];
