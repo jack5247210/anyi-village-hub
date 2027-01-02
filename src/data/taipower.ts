@@ -8,6 +8,8 @@ export interface TaipowerFileLink {
 export interface TaipowerImageItem {
   url: string;
   caption: string;
+  /** 若為從多里試算表節錄之安宜里部分，顯示官方節錄來源註記 */
+  excerptNote?: string;
 }
 
 export interface TaipowerRecord {
@@ -167,7 +169,9 @@ export const TAIPOWER_RECORDS: TaipowerRecord[] = [
     images: [
       {
         url: "/taipower/images/108-taipower-anyi-ods.png",
-        caption: "108 年度台電輸變電促協金結算明細表（安宜里・完整明細）",
+        caption: "108 年度台電輸變電促協金結算明細表（安宜里）",
+        excerptNote:
+          "資料節錄自：高雄市三民區公所〈108年度台電輸變電促協金結算明細表〉（僅摘錄安宜里部分）",
       },
       {
         url: "/taipower/images/108-taipower-settlement-p1.png",
@@ -199,6 +203,8 @@ export const TAIPOWER_RECORDS: TaipowerRecord[] = [
       {
         url: "/taipower/images/107-taipower-anyi-ods.png",
         caption: "107 年台電公司促協金結算明細表（安宜里）",
+        excerptNote:
+          "資料節錄自：高雄市三民區公所〈107年台電公司促協金結算明細表〉（僅摘錄安宜里部分）",
       },
     ],
     files: [
@@ -220,10 +226,14 @@ export const TAIPOWER_RECORDS: TaipowerRecord[] = [
       {
         url: "/taipower/images/106-taipower-anyi-p1-ods.png",
         caption: "106 年台電公司促協金結算明細表・第一期款（安宜里）",
+        excerptNote:
+          "資料節錄自：高雄市三民區公所〈106年台電公司促協金結算明細表(第一期款)〉（僅摘錄安宜里部分）",
       },
       {
         url: "/taipower/images/106-taipower-anyi-p2-ods.png",
         caption: "106 年台電公司促協金結算明細表・第二期款（安宜里）",
+        excerptNote:
+          "資料節錄自：高雄市三民區公所〈106年台電公司促協金結算明細表(第二期款)〉（僅摘錄安宜里部分）",
       },
     ],
     files: [
@@ -245,6 +255,8 @@ export const TAIPOWER_RECORDS: TaipowerRecord[] = [
       {
         url: "/taipower/images/105-taipower-anyi-ods.png",
         caption: "105 年台電公司促協金結算明細表（安宜里）",
+        excerptNote:
+          "資料節錄自：高雄市三民區公所〈105年台電公司促協金結算明細表(本所列入106年度預算)〉（僅摘錄安宜里部分）",
       },
     ],
     files: [
@@ -267,6 +279,8 @@ export const TAIPOWER_RECORDS: TaipowerRecord[] = [
       {
         url: "/taipower/images/104-taipower-anyi-ods.png",
         caption: "104 年台電公司促協金結算明細表（安宜里）",
+        excerptNote:
+          "資料節錄自：高雄市三民區公所〈104年台電公司促協金結算明細表(本所列入105年度預算)〉（僅摘錄安宜里部分）",
       },
       {
         url: "/taipower/images/104-transmission-phase2-anyi-p1.png",

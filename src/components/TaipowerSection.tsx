@@ -98,6 +98,12 @@ function RecordCard({
               )}
             </div>
 
+            {current.excerptNote && (
+              <p className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[15px] text-[var(--color-text-muted)]">
+                {current.excerptNote}
+              </p>
+            )}
+
             {total > 1 && (
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-[15px] text-[var(--color-text-muted)]">
