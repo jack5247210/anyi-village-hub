@@ -9,6 +9,7 @@ import {
   Navigation,
   Phone,
   PhoneCall,
+  ReceiptText,
   Smartphone,
 } from "lucide-react";
 import ServicePhilosophyCard from "@/components/ServicePhilosophyCard";
@@ -189,6 +190,24 @@ export default async function HomePage() {
               </Link>
             ))}
           </div>
+
+          <Link
+            href="/taipower"
+            className="flex min-h-[72px] items-center justify-between gap-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-card)] p-4 hover:border-[var(--color-primary)]"
+          >
+            <div className="flex items-center gap-3">
+              <ReceiptText className="h-6 w-6 shrink-0 text-[var(--color-primary)]" />
+              <div>
+                <h3 className="text-[20px] font-bold leading-snug text-[var(--color-text)]">
+                  台電協助金支用明細
+                </h3>
+                <p className="text-[15px] leading-snug text-[var(--color-text-muted)]">
+                  公開歷年台電促協金與輸變電協助金支用一覽（民國 99–114 年）
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="h-5 w-5 shrink-0 text-[var(--color-primary)]" />
+          </Link>
         </section>
 
         {/* 5. Latest Announcements (3 items) */}

@@ -13,6 +13,7 @@ import {
   Menu,
   Phone,
   PhoneCall,
+  ReceiptText,
   X,
 } from "lucide-react";
 import { VILLAGE_INFO } from "@/data/village";
@@ -21,6 +22,7 @@ const DESKTOP_NAV = [
   { href: "/", label: "首頁" },
   { href: "/announcements", label: "公告" },
   { href: "/projects", label: "里內改善" },
+  { href: "/taipower", label: "台電協助金" },
   { href: "/map", label: "地圖" },
   { href: "/faq", label: "補助" },
   { href: "/calendar", label: "農民曆" },
@@ -40,6 +42,12 @@ const MOBILE_MORE_ITEMS = [
     label: "里內改善",
     desc: "查看修繕會勘與完工進度",
     Icon: CheckSquare,
+  },
+  {
+    href: "/taipower",
+    label: "台電協助金",
+    desc: "歷年台電促協金與輸變電協助金支用明細",
+    Icon: ReceiptText,
   },
   {
     href: "/calendar",
